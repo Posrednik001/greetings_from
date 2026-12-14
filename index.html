@@ -8,7 +8,7 @@
     /* === БЛОК 1: БАЗА И ФОН СТРАНИЦЫ === */
     @font-face {
       font-family: 'PostcardFont';
-      src: url('https://posrednik001.github.io/greetings_from/Civil Manuscript.ttf');
+      src: url('/Civil Manuscript.ttf');
       font-display: block;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -276,13 +276,13 @@
     .demo-input:focus { border-color: #18353d; }
   </style>
 
-  <link rel="manifest" href="/greetings_from/manifest.json?v=2">
-  <link rel="icon" type="image/png" href="/greetings_from/icon-192.png?v=2">
-  <link rel="apple-touch-icon" href="/greetings_from/icon-192.png?v=2">
+  <link rel="manifest" href="/manifest.json?v=3">
+  <link rel="icon" type="image/png" href="/icon-192.png?v=3">
+  <link rel="apple-touch-icon" href="/icon-192.png?v=3">
   <meta name="theme-color" content="#18353d">
   <script>
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js', { scope: '/greetings_from/' });
+      navigator.serviceWorker.register('/sw.js', { scope: '/' });
     }
   </script>
 
