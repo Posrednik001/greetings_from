@@ -1,0 +1,1397 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Привет из Омска</title>
+  <style>
+    /* === БЛОК 1: БАЗА И ФОН СТРАНИЦЫ === */
+    @font-face {
+      font-family: 'PostcardFont';
+      src: url('https://posrednik001.github.io/greetings_from/Civil Manuscript.ttf');
+      font-display: block;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 100%; min-height: 100vh; background-color: #18353d;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow-x: hidden;
+    }
+    .page-bg {
+      display: flex; flex-direction: column; justify-content: space-between;
+      width: 100%; aspect-ratio: 1080 / 1920; min-height: 100vh;
+      background: url('https://i.pinimg.com/1200x/6a/fd/8a/6afd8a154604bd0cd71954ecd62e8b4d.jpg') top center / 100% auto no-repeat;
+    }
+    .bottom-footer { width: 100%; height: 70px; background-color: #18353d; }
+
+    /* === БЛОК 2: СТИЛИ МЕНЮ И АДАПТАЦИЯ === */
+    .top-menu {
+      position: relative; width: 100%; height: 70px; background-color: #18353d;
+      display: flex; align-items: center; padding-right: 16px; z-index: 30;
+    }
+    .pin-box {
+      width: 70px; height: 70px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .brand-phrase {
+      display: flex; align-items: center; gap: 8px; color: #ffffff;
+      font-family: Georgia, 'Times New Roman', serif; font-style: italic;
+      font-size: 20px; font-weight: 700; letter-spacing: 0.4px; min-width: 0;
+    }
+    .brand-text { white-space: nowrap; }
+    .city-dropdown { position: relative; display: inline-block; }
+    .city-current {
+      background: transparent; border: none;
+      border-bottom: 1.5px solid rgba(255, 255, 255, 0.7);
+      color: #ffffff; font-family: Georgia, 'Times New Roman', serif;
+      font-style: italic; font-size: 19px; font-weight: 700;
+      padding: 2px 2px 3px 2px; cursor: pointer; outline: none;
+      white-space: nowrap; transition: border-color 0.2s;
+    }
+    .city-current:hover { border-bottom-color: #ffffff; }
+    .city-popover {
+      position: absolute; top: -10px; left: -14px; min-width: 190px;
+      background-color: #1f434d; border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 14px; padding: 8px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.48);
+      display: none; flex-direction: column; gap: 4px; z-index: 50;
+    }
+    .city-dropdown.open .city-popover { display: flex; }
+    .city-option {
+      background: transparent; border: none; color: #ffffff;
+      font-family: Georgia, 'Times New Roman', serif; font-style: italic;
+      font-size: 18px; font-weight: 700; text-align: left;
+      padding: 9px 14px; border-radius: 9px; cursor: pointer;
+      white-space: nowrap; transition: background-color 0.18s;
+    }
+    .city-option:hover { background-color: rgba(255, 255, 255, 0.14); }
+    .city-option.active { background-color: rgba(255, 255, 255, 0.22); }
+
+    .main-nav {
+      position: absolute; left: 50%; transform: translateX(-50%);
+      display: flex; align-items: center; gap: 20px;
+    }
+    .nav-link {
+      color: #ffffff; text-decoration: none; font-size: 15.5px; font-weight: 500;
+      padding-bottom: 3px; border-bottom: 2px solid transparent;
+      transition: border-color 0.2s; cursor: pointer; white-space: nowrap;
+    }
+    .nav-link:hover { border-bottom-color: #ffffff; }
+
+    .header-actions {
+      margin-left: auto; display: flex; align-items: center; gap: 8px; flex-shrink: 0;
+    }
+    .id-btn, .burger-btn {
+      width: 42px; height: 42px; flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 10px; color: #ffffff;
+      display: flex; justify-content: center; align-items: center;
+      cursor: pointer; transition: background-color 0.2s, border-color 0.2s;
+    }
+    .id-btn { font-size: 14px; font-weight: 700; letter-spacing: 0.5px; }
+    .id-btn:hover, .burger-btn:hover {
+      background: rgba(255, 255, 255, 0.2); border-color: rgba(255, 255, 255, 0.5);
+    }
+    .burger-btn { display: none; flex-direction: column; gap: 5px; }
+    .burger-btn span {
+      display: block; width: 20px; height: 2px; background: #ffffff;
+      border-radius: 2px; transition: 0.25s;
+    }
+    .burger-btn.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .burger-btn.open span:nth-child(2) { opacity: 0; }
+    .burger-btn.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    @media (max-width: 1120px) {
+      .top-menu { padding-right: 12px; }
+      .pin-box { width: 52px; }
+      .brand-phrase { font-size: 17px; gap: 6px; }
+      .city-current { font-size: 16px; }
+      .burger-btn { display: flex; }
+      .main-nav {
+        display: none; position: absolute; top: 70px; left: 0; right: 0;
+        transform: none; background-color: #18353d;
+        flex-direction: column; align-items: flex-start;
+        padding: 12px 20px 18px; gap: 14px;
+        border-top: 1px solid rgba(255, 255, 255, 0.14);
+        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.35);
+      }
+      .main-nav.open { display: flex; }
+    }
+    @media (max-width: 390px) {
+      .top-menu { padding-right: 8px; }
+      .pin-box { width: 38px; }
+      .brand-phrase { font-size: 15px; gap: 4px; }
+      .city-current { font-size: 14px; }
+      .header-actions { gap: 6px; }
+      .id-btn, .burger-btn { width: 38px; height: 38px; }
+      .id-btn { font-size: 13px; }
+    }
+    @media (max-width: 350px) {
+      .pin-box { width: 32px; }
+      .pin-box svg { width: 20px; height: 20px; }
+      .brand-phrase { font-size: 13.5px; gap: 3px; }
+      .city-current { font-size: 13px; }
+      .id-btn, .burger-btn { width: 35px; height: 35px; border-radius: 8px; }
+      .id-btn { font-size: 12px; }
+    }
+
+    /* === БЛОК 3: СЕТКА 3x6, КАРТОЧКИ И МОДАЛЬНЫЕ ОКНА === */
+    .postcard-grid {
+      flex: 1; width: 100%; display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(6, 1fr);
+      background: rgba(24, 53, 61, 0.38);
+      backdrop-filter: blur(7px);
+      -webkit-backdrop-filter: blur(7px);
+    }
+    .grid-cell {
+      display: block; text-decoration: none;
+      background-color: transparent;
+      border: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .grid-cell.unlocked {
+      background-image: url('https://i.pinimg.com/1200x/6a/fd/8a/6afd8a154604bd0cd71954ecd62e8b4d.jpg');
+      background-repeat: no-repeat;
+    }
+    .modal-overlay {
+      position: fixed; inset: 0; overflow-y: auto;
+      background: rgba(15, 34, 40, 0.85); display: none; justify-content: center;
+      align-items: flex-start; padding: 20px 16px 40px; z-index: 100;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-window {
+      background: #ffffff; color: #18353d; width: 100%; max-width: 550px;
+      min-height: calc(100vh - 60px); border-radius: 16px; padding: 28px 0 36px;
+      position: relative; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    .modal-close {
+      position: fixed; top: 24px; right: 24px; width: 38px; height: 38px;
+      border-radius: 50%; border: none; background: #18353d; color: #ffffff;
+      font-size: 24px; line-height: 1; cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3); z-index: 110;
+    }
+    .modal-header-pad { padding: 0 25px 16px; }
+    .modal-window h2 {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-style: italic; font-size: 20px; font-weight: 700;
+      color: #18353d; padding-right: 40px;
+    }
+    /* Карточка ID с QR-кодом */
+    .id-card-box {
+      margin: 12px 25px 0; padding: 26px 20px; background: #f8fafc;
+      border: 1.5px solid #e2e8f0; border-radius: 16px;
+      display: flex; flex-direction: column; align-items: center; text-align: center;
+    }
+    .id-code-title {
+      font-size: 22px !important; font-weight: 800; letter-spacing: 1px;
+      color: #18353d; margin-bottom: 18px; padding-right: 0 !important; text-align: center;
+    }
+    .status-pill {
+      display: inline-block; margin-top: 8px; padding: 6px 16px;
+      background: #ffffff; border: 1.5px solid #18353d; color: #18353d;
+      border-radius: 20px; font-size: 13.5px; font-weight: 700;
+    }
+    .qr-pulse-wrap {
+      display: inline-flex; flex-direction: column; align-items: center;
+      background: #ffffff; padding: 18px; border-radius: 18px;
+      border: 3px solid #18353d; animation: qrPulse 2s infinite;
+    }
+    @keyframes qrPulse {
+      0% { box-shadow: 0 0 0 0 rgba(24, 53, 61, 0.35); }
+      70% { box-shadow: 0 0 0 14px rgba(24, 53, 61, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(24, 53, 61, 0); }
+    }
+    #player-qrcode img, #player-qrcode canvas { display: block; margin: 0 auto; }
+    .qr-digits { margin-top: 10px; font-family: monospace; font-size: 14px; letter-spacing: 2px; color: #334155; font-weight: 700; }
+
+    /* Плашка прогресса прямо под QR-кодом */
+    .progress-pill {
+      display: inline-block; margin-top: 16px; padding: 8px 20px;
+      background: #18353d; color: #ffffff; border-radius: 20px;
+      font-size: 15px; font-weight: 700; letter-spacing: 0.4px;
+    }
+    .progress-pill b { color: #fbbf24; }
+
+    .id-instructions { margin-top: 22px; text-align: left; font-size: 14.5px; line-height: 1.6; color: #334155; }
+    .id-instructions p { margin-bottom: 10px; }
+    .id-tools-box { margin-top: 20px; padding-top: 18px; border-top: 1.5px dashed #cbd5e1; text-align: left; }
+    .tools-row { display: flex; flex-wrap: wrap; gap: 10px; }
+    .tool-btn {
+      flex: 1; min-width: 130px; padding: 10px 14px; border-radius: 8px;
+      border: 1.5px solid #18353d; background: #ffffff; color: #18353d;
+      font-size: 13.5px; font-weight: 600; cursor: pointer; text-align: center;
+    }
+    .tool-btn:hover { background: #eef2f5; }
+    .staff-panel { display: none; margin-top: 14px; padding: 16px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 12px; }
+    .staff-panel.open { display: block; }
+
+    /* Новый дизайн карточек мест */
+    .place-item { padding: 22px 0 26px; border-top: 1px solid #e2e8f0; }
+    .place-title {
+      padding: 0 25px 12px; display: flex; align-items: center; gap: 10px;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-style: italic; font-size: 16px; font-weight: 700; color: #18353d;
+    }
+    .place-num-circle {
+      width: 28px; height: 28px; flex-shrink: 0; border-radius: 50%;
+      background-color: #ffffff;
+      border: 2.5px solid #18353d;
+      color: #18353d;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-style: italic; font-size: 14.5px; font-weight: 700;
+      line-height: 1;
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 0 1px 0 0;
+    }
+    .place-photo-wrap { padding: 0 25px; }
+    .place-photo { width: 100%; aspect-ratio: 1 / 1; height: auto; object-fit: cover; border-radius: 12px; display: block; background: #e2e8f0; }
+    .place-desc { padding: 14px 25px 12px; font-size: 14.5px; line-height: 1.5; color: #334155; }
+    .place-hours { padding: 0 25px 16px; font-size: 13.5px; font-weight: 600; color: #18353d; }
+
+    /* Ряд квадратных кнопок с иконками */
+    .place-actions { padding: 0 25px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .sq-btn, .action-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      background-color: #18353d; color: #ffffff; text-decoration: none;
+      border: none; border-radius: 8px; cursor: pointer;
+      font-size: 14px; font-weight: 600;
+      transition: background-color 0.2s, transform 0.15s;
+    }
+    .sq-btn { width: 34px; height: 34px; flex-shrink: 0; }
+    .action-btn { padding: 10px 16px; }
+    .sq-btn:hover, .action-btn:hover { background-color: #244e5a; transform: translateY(-1px); }
+
+    /* Демо-чекбокс посещения */
+    .demo-check-label {
+      display: inline-flex; align-items: center; gap: 8px;
+      margin-top: 14px; padding: 0 25px; font-size: 14px;
+      font-weight: 600; color: #18353d; cursor: pointer; user-select: none;
+    }
+    .demo-check-label input[type="checkbox"] {
+      width: 18px; height: 18px; accent-color: #18353d; cursor: pointer;
+    }
+    .demo-input { width: 100%; padding: 10px 14px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 14.5px; margin: 8px 0; outline: none; }
+    .demo-input:focus { border-color: #18353d; }
+  </style>
+
+  <link rel="manifest" href="/greetings_from/manifest.json?v=2">
+  <link rel="icon" type="image/png" href="/greetings_from/icon-192.png?v=2">
+  <link rel="apple-touch-icon" href="/greetings_from/icon-192.png?v=2">
+  <meta name="theme-color" content="#18353d">
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js', { scope: '/greetings_from/' });
+    }
+  </script>
+
+</head>
+
+  <!-- === БЛОК 4: HTML-РАЗМЕТКА СТРАНИЦЫ И МОДАЛЬНЫХ ОКОН === -->
+ <body>
+  <span style="font-family:'PostcardFont'; position:absolute; opacity:0; pointer-events:none;">Привет из Омска!</span>
+
+  <div class="page-bg">
+    <header class="top-menu">
+      <div class="pin-box">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 21s-7-6.5-7-11a7 7 0 1 1 14 0c0 4.5-7 11-7 11z"/>
+          <circle cx="12" cy="10" r="2.5"/>
+        </svg>
+      </div>
+      <div class="brand-phrase">
+        <span class="brand-text">Привет из ...</span>
+        <div class="city-dropdown" id="city-dropdown">
+          <button type="button" class="city-current" id="city-current" onclick="toggleCityMenu(event)">Омска</button>
+          <div class="city-popover" id="city-popover">
+            <button type="button" class="city-option active" onclick="selectCity('Омска', this)">Омска</button>
+            <button type="button" class="city-option" onclick="selectCity('Москвы', this)">Москвы</button>
+            <button type="button" class="city-option" onclick="selectCity('Питера', this)">Питера</button>
+            <button type="button" class="city-option" onclick="selectCity('Сочи', this)">Сочи</button>
+          </div>
+        </div>
+      </div>
+
+      <nav class="main-nav" id="main-nav">
+        <a href="#" class="nav-link" onclick="openModal('modal-about'); return false;">О проекте</a>
+        <a href="#" class="nav-link" onclick="openModal('modal-rules'); return false;">Правила и призы</a>
+        <a href="#" class="nav-link" onclick="openModal('modal-places'); return false;">Куда пойдём?</a>
+        <a href="#" class="nav-link" onclick="openModal('modal-partners'); return false;">Наши партнёры</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="id-btn" aria-label="Карта участника ID" onclick="openModal('modal-id')">ID</button>
+        <button type="button" class="burger-btn" id="burger-btn" aria-label="Меню" onclick="toggleMenu()">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </header>
+
+    <main class="postcard-grid" id="postcard-grid"></main>
+
+    <footer class="bottom-footer"></footer>
+  </div>
+
+  <!-- Модальное окно: О проекте -->
+  <div class="modal-overlay" id="modal-about" onclick="closeOnBg(event, 'modal-about')">
+    <div class="modal-window">
+      <button class="modal-close" onclick="closeModal('modal-about')">&times;</button>
+      <div class="modal-header-pad">
+        <h2>О проекте</h2>
+        <p style="margin-top:12px; line-height:1.55;">Интерактивный городской путеводитель и коллекционная открытка «Привет из Омска».</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно: Правила и призы -->
+  <div class="modal-overlay" id="modal-rules" onclick="closeOnBg(event, 'modal-rules')">
+    <div class="modal-window">
+      <button class="modal-close" onclick="closeModal('modal-rules')">&times;</button>
+      <div class="modal-header-pad">
+        <h2>Правила и призы</h2>
+        <p style="margin-top:12px; line-height:1.55;">Посещайте локации из списка «Куда пойдём?», открывайте сектора открытки и участвуйте в розыгрыше призов от партнёров.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно: Куда пойдём? -->
+  <div class="modal-overlay" id="modal-places" onclick="closeOnBg(event, 'modal-places')">
+    <div class="modal-window">
+      <button class="modal-close" onclick="closeModal('modal-places')">&times;</button>
+      <div class="modal-header-pad">
+        <h2>Ваш маршрут</h2>
+      </div>
+
+<!-- Карточка №1 -->
+<article class="place-item" id="place-1" data-lat="54.981213" data-lon="73.370297" data-radius="100">
+  <h3 class="place-title"><span class="place-num-circle">1</span><span>Стрелка Оми и Иртыша</span></h3>
+  <div class="place-photo-wrap"><img class="place-photo" src="images/foto-01.jpg" alt="Стрелка Оми и Иртыша" loading="lazy"></div>
+  <p class="place-desc">Омская стрелка – знаковое место для города. Это не только слияние двух рек, Оми и Иртыша, но и место закладки первой Омской крепости, давшей начало самому городу. В память о тех событиях на набережной установлен памятный знак в виде пушки на постаменте, информационная табличка с историей основания города прилагается. А ещё прилагается целая связка замочков, видимо, стрелка пользуется популярностью у новобрачных. Состояния места, увы, не на высоте: и саму набережную, и пушку с пьедесталом давно пора подновить.</p>
+  <div class="place-hours">🕒 Ежедневно с 00:00 до 24:00</div>
+  <div class="place-actions">
+    <a href="https://yandex.ru/maps/-/CXTRRZIx" target="_blank" rel="noopener" class="sq-btn" title="Открыть на карте"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.5-7-11a7 7 0 1 1 14 0c0 4.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></a>
+    <a href="https://www.tripadvisor.ru/Attraction_Review-g298530-d9797321-Reviews-Omsk_Point-Omsk_Omsk_Oblast_Siberian_District.html" target="_blank" rel="noopener" class="sq-btn" title="Сайт"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></a>
+    <button type="button" class="sq-btn" title="Сделать фото" onclick="openPhotoCheckin('1')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button>
+  </div>
+  <div id="checkin-box-1" class="demo-check-label"></div>
+</article>
+
+
+<!-- Карточка №2 -->
+<article class="place-item" id="place-2" data-lat="54.980768" data-lon="73.373052" data-radius="100">
+  <h3 class="place-title"><span class="place-num-circle">2</span><span>Шар Бухгольца</span></h3>
+  <div class="place-photo-wrap"><img class="place-photo" src="images/foto-02.jpg" alt="Шар Бухгольца" loading="lazy"></div>
+  <p class="place-desc">Шар Бухгольца (официальное название — памятник «Держава») — знаменитый семиметровый монумент в центре Омска на площади Бухгольца. Он посвящён освоению Сибири и памяти основателя Омской крепости Ивана Дмитриевича Бухгольца, который в 1716 году заложил её у слияния Оми и Иртыша. <br><br>
+Старая версия (1997–2026): Скульптор Василий Трохимчук и архитектор А. Александрович создали объект изначально как временный. Из-за нехватки средств его сделали из стеклопластика с росписью вместо объёмных рельефов. За почти 30 лет материал обветшал и стал аварийным, а во время сильных ветров шар даже сдвигало с места.<br><br>
+Демонтаж и обновление (2026): В мае 2026 года старый шар разобрали. В сентябре 2026 года на площади открыли обновлённую версию — семиметровый металлический шар весом около 20 тонн с объёмными горельефами.</p>
+  <div class="place-hours">🕒 Ежедневно с 00:00 до 24:00</div>
+  <div class="place-actions">
+    <a href="https://yandex.ru/maps/-/CXTRVEzM" target="_blank" rel="noopener" class="sq-btn" title="Открыть на карте"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.5-7-11a7 7 0 1 1 14 0c0 4.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></a>
+    <a href="https://omskgazzeta.ru/rubrika/gorod/kak-otkryvali-shar-derzhava-na-ploshhadi-buhgolca/" target="_blank" rel="noopener" class="sq-btn" title="Сайт"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></a>
+    <button type="button" class="sq-btn" title="Сделать фото" onclick="openPhotoCheckin('2')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button>
+  </div>
+  <div id="checkin-box-2" class="demo-check-label"></div>
+</article>
+
+
+<!-- Карточка №3 -->
+<article class="place-item" id="place-3" data-lat="54.979158" data-lon="73.373627" data-radius="100">
+  <h3 class="place-title"><span class="place-num-circle">3</span><span>Центр изучения истории Гражданской войны</span></h3>
+  <div class="place-photo-wrap"><img class="place-photo" src="images/foto-03.jpg" alt="Центр изучения истории Гражданской войны" loading="lazy"></div>
+  <p class="place-desc">Центр изучения истории Гражданской войны в Омске — это уникальная научно-просветительская и выставочная площадка на базе Исторического архива Омской области, открытая в январе 2012 года. Он располагается в бывшем особняке купца К. А. Батюшкина, где в 1918–1919 годах находилась личная резиденция Верховного правителя России адмирала А. В. Колчака.<br><br>
+
+Историческое здание. Особняк начала XX века является объектом культурного наследия и напрямую связан с периодом, когда Омск был провозглашен столицей антибольшевистской России.<br><br>
+
+Экспозиция. В залах представлены копии и подлинники документов, фотографии, карты, монеты и ассигнации 1917–1922 годов, а также воссозданы интерьерные сцены.<br><br>
+
+Мероприятия. Сотрудники проводят обзорные и тематические экскурсии, лекции, кинолектории с демонстрацией хроники старого Омска и научные конференции.</p>
+  <div class="place-hours">🕒 По будням с 09:00 до 17:00</div>
+  <div class="place-actions">
+    <a href="https://yandex.ru/maps/-/CXTRVZ1D" target="_blank" rel="noopener" class="sq-btn" title="Открыть на карте"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.5-7-11a7 7 0 1 1 14 0c0 4.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></a>
+    <a href="https://iaoo.ru/page/civil-war-center" target="_blank" rel="noopener" class="sq-btn" title="Сайт"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></a>
+    <button type="button" class="sq-btn" title="Сделать фото" onclick="openPhotoCheckin('3')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button>
+  </div>
+  <div id="checkin-box-3" class="demo-check-label"></div>
+</article>
+
+
+<!-- Карточка №4 -->
+<article class="place-item" id="place-4" data-lat="54.98025" data-lon="73.374898" data-radius="100">
+  <h3 class="place-title"><span class="place-num-circle">4</span><span>Памятник Колчаку</span></h3>
+  <div class="place-photo-wrap"><img class="place-photo" src="images/foto-04.jpg" alt="Памятник Колчаку" loading="lazy"></div>
+  <p class="place-desc">Скульптура адмирала Колчака находится напротив одноименного ресторана. я. е. Ресторан Колчака. Архитектура здания кажется путаным сочетанием старых и современных стилей. Ресторан был отремонтирован в 2007 году и имеет ряд изображений на стороне, со скульптурами зеленых орлов, которые держат часы с крыши. Существует кирпичный фасад, который прерывается несколькими витражами и рельефами ангелов. Трудно понять тему дизайна или того, что хотел сделать архитектор.<br><br>
+
+К сожалению, памятник адмиралу Колчаку, который стоит перед зданием, также немного смутит вас. Серая скульптура показывает, что Колчак стоит в деревянной лодке. По обеим сторонам скульптуры находятся две секции, из которых вода выливается в нижнюю часть лодки. Адмирал стоит с правым кулаком, сжатым рядом с ним, и левая рука опирается на библию, похоже, в результате присяги. Памятник был установлен в 2012 году. Он был признанным во всем мире лидером России в период с 1918 по 1920 год, после того как царь Николай II был вынужден отказаться от престола. Затем Омск был признан столицей России, а золотовалютные резервы государства были сохранены здесь из-за неопределенности первой мировой войны и охранялись чехословацким легионом. Колчак был лидером «белой армии», сражавшейся против большевиков.<br><br></p>
+  <div class="place-hours">🕒 Ежедневно с 00:00 до 24:00</div>
+  <div class="place-actions">
+    <a href="https://yandex.ru/maps/-/CXTRZYjl" target="_blank" rel="noopener" class="sq-btn" title="Открыть на карте"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.5-7-11a7 7 0 1 1 14 0c0 4.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></a>
+    <a href="https://banket.kolchakclub.ru/" target="_blank" rel="noopener" class="sq-btn" title="Сайт"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></a>
+    <button type="button" class="sq-btn" title="Сделать фото" onclick="openPhotoCheckin('4')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button>
+  </div>
+  <div id="checkin-box-4" class="demo-check-label"></div>
+</article>
+
+<!-- Карточка №5 -->
+<article class="place-item" id="place-5" data-lat="54.980139" data-lon="73.377133" data-radius="100">
+  <h3 class="place-title"><span class="place-num-circle">5</span><span>Гостиница купца Зайцева</span></h3>
+  <div class="place-photo-wrap"><img class="place-photo" src="images/foto-05.jpg" alt="Гостиница купца Зайцева" loading="lazy"></div>
+  <p class="place-desc">Первое здание гостиницы построил купец Георгий Зайцев в 1880-х годах. Позже заведение перешло к его супруге Серафиме, которая в 1898 году открыла здесь ресторан, а в начале XX века гостиницу переименовали в «Европу».<br><br>
+
+После революции в здании размещался горком партии, а затем вновь заработала гостиница под названием «Сибирь». В конце 1930-х годов по проекту архитектора Г. А. Капустина возвели пристройку в стиле конструктивизм; здание является памятником архитектуры.<br><br>
+
+После реконструкции комплекс открылся под брендом сети Accor (первый отель группы за Уралом).</p>
+  <div class="place-hours">🕒 Ежедневно с 00:00 до 24:00</div>
+  <div class="place-actions">
+    <a href="https://yandex.ru/maps/-/CXTRZOkA" target="_blank" rel="noopener" class="sq-btn" title="Открыть на карте"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.5-7-11a7 7 0 1 1 14 0c0 4.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></a>
+    <a href="http://www.ibisomsk.ru/" target="_blank" rel="noopener" class="sq-btn" title="Сайт"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></a>
+    <a href="https://vk.ru/ibisomsk" target="_blank" rel="noopener" class="sq-btn" title="Соцсети"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></a>
+    <button type="button" class="sq-btn" title="Сделать фото" onclick="openPhotoCheckin('5')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button>
+    <a href="tel:+73812311551" class="sq-btn" title="Позвонить"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></a>
+  </div>
+  <div id="checkin-box-5" class="demo-check-label"></div>
+</article>
+
+
+<!-- Карточка №6 -->
+<article class="place-item" id="place-6" data-lat="54.980087" data-lon="73.37835" data-radius="100">
+  <h3 class="place-title"><span class="place-num-circle">6</span><span>Краеведческий музей</span></h3>
+  <div class="place-photo-wrap"><img class="place-photo" src="images/foto-06.jpg" alt="Краеведческий музей" loading="lazy"></div>
+  <p class="place-desc">Омский государственный историко-краеведческий музей — это место, где вы можете узнать много интересного об истории и природе Омской области. В музее представлены разнообразные экспозиции, от древних археологических находок до истории освоения Сибири и современности.<br><br>
+Посетители могут увидеть историческую реконструкцию похода Ермака в Сибирь, макет Омской крепости, раритетные автомобили и древние орудия бронзового века. В музее также есть раздел, посвященный народам края.</p>
+  <div class="place-hours">🕒 Вторник - Воскресенье с 10:00 до 18:00</div>
+  <div class="place-actions">
+    <a href="https://yandex.ru/maps/-/CXTRZX5W" target="_blank" rel="noopener" class="sq-btn" title="Открыть на карте"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.5-7-11a7 7 0 1 1 14 0c0 4.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></a>
+    <a href="https://sibmuseum.ru/" target="_blank" rel="noopener" class="sq-btn" title="Сайт"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></a>
+    <button type="button" class="sq-btn" title="Сделать фото" onclick="openPhotoCheckin('6')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button>
+    <a href="tel:+73812314747" class="sq-btn" title="Позвонить"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></a>
+  </div>
+  <div id="checkin-box-6" class="demo-check-label"></div>
+</article>
+
+
+<!-- Карточка №7 -->
+<article class="place-item" id="place-7" data-lat="54.980476" data-lon="73.378447" data-radius="100">
+  <h3 class="place-title"><span class="place-num-circle">7</span><span>Музей имени Врубеля</span></h3>
+  <div class="place-photo-wrap"><img class="place-photo" src="images/foto-07.jpg" alt="Музей имени Врубеля" loading="lazy"></div>
+  <p class="place-desc">Омский областной музей изобразительных искусств имени М. А. Врубеля — крупнейший художественный музей в Сибири, работающий в трёх исторических зданиях в центре Омска. В частности вот это вот здание, это бывший генерал-губернаторский дворец.<br><br>
+  Двухэтажное каменное палаццо в стиле неоренессанс с бельведером построено в 1859–1862 годах по проекту архитектора Ф. Ф. Вагнера под руководством инженера К. Е. Лазорева как резиденция генерал-губернаторов Западной Сибири и Степного края. С 1924 года здесь начала работу картинная галерея, ставшая основой музея им. М. А. Врубеля (официальное имя художника музей носит с 1995 года).<br><br>
+ В залах корпуса представлены западноевропейское искусство XVI–XIX веков (живопись, графика, рисунки мастеров Италии, Франции, Голландии, Фландрии, Германии), экспозиция декоративно-прикладного искусства «Стиль в зеркале эпохи» (мебель, фарфор, стекло), а также исторические выставки, посвящённые самому дворцу.</p>
+  <div class="place-hours">🕒 Вторник - Воскресенье с 10:00 до 19:00</div>
+  <div class="place-actions">
+    <a href="https://yandex.ru/maps/-/CXTR6696" target="_blank" rel="noopener" class="sq-btn" title="Открыть на карте"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.5-7-11a7 7 0 1 1 14 0c0 4.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></a>
+    <a href="https://vrubel.ru/" target="_blank" rel="noopener" class="sq-btn" title="Сайт"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></a>
+    <button type="button" class="sq-btn" title="Сделать фото" onclick="openPhotoCheckin('7')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button>
+    <a href="tel:+73812241564" class="sq-btn" title="Позвонить"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></a>
+  </div>
+  <div id="checkin-box-7" class="demo-check-label"></div>
+</article>
+
+
+<!-- Карточка №8 -->
+<article class="place-item" id="place-8" data-lat="54.979168" data-lon="73.380301" data-radius="100">
+  <h3 class="place-title"><span class="place-num-circle">8</span><span>Дон Кихот</span></h3>
+  <div class="place-photo-wrap"><img class="place-photo" src="images/foto-08.jpg" alt="Дон Кихот" loading="lazy"></div>
+  <p class="place-desc">На площади перед обновлённым Омский театр юных зрителей установлена  вот такая вот интересная жанровая скульптура «Дон Кихот». Она была смонтирована в 1995 году. Автором композиции является Александр Капралов. Скульптура представляет собой несущегося вперед коня, на котором сидит невозмутимый всадник со своим верным слугой. Не забудьте сохранить её для своей фотоколлекции!</p>
+  <div class="place-hours">🕒 Ежедневно с 00:00 до 24:00</div>
+  <div class="place-actions">
+    <a href="https://yandex.ru/maps/-/CXTR6XkY" target="_blank" rel="noopener" class="sq-btn" title="Открыть на карте"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.5-7-11a7 7 0 1 1 14 0c0 4.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></a>
+    <button type="button" class="sq-btn" title="Сделать фото" onclick="openPhotoCheckin('8')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button>
+  </div>
+  <div id="checkin-box-8" class="demo-check-label"></div>
+</article>
+
+<!-- Карточка №9 -->
+<article class="place-item" id="place-9" data-lat="54.980285" data-lon="73.38105" data-radius="100">
+  <h3 class="place-title"><span class="place-num-circle">9</span><span>Здание Иртышского пароходства</span></h3>
+  <div class="place-photo-wrap"><img class="place-photo" src="images/foto-09.jpg" alt="Здание Иртышского пароходства" loading="lazy"></div>
+  <p class="place-desc">А теперь оглянитесь. Видите административное здание через дорогу? Оно было построено в 1933 году в стиле конструктивизма и там размещалась администрация Омского речного пароходства. А вот во время ВОВ, в период с 1941 по 1943 годы, здесь находилась знаменитая "шарашка" А.Н. Туполева. Именно здесь разрабатывался и готовился к выпуску бомбардировщик «Ту-2», который был признан лучшим пикирующим бомбардировщиком Второй Мировой войны.</p>
+  <div class="place-hours">🕒 Ежедневно с 00:00 до 24:00</div>
+  <div class="place-actions">
+    <a href="https://yandex.ru/maps/-/CXTvMY7t" target="_blank" rel="noopener" class="sq-btn" title="Открыть на карте"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.5-7-11a7 7 0 1 1 14 0c0 4.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></a>
+    <button type="button" class="sq-btn" title="Сделать фото" onclick="openPhotoCheckin('9')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button>
+  </div>
+  <div id="checkin-box-9" class="demo-check-label"></div>
+</article>
+
+
+<!-- Карточка №10 -->
+<article class="place-item" id="place-10" data-lat="54.982461" data-lon="73.382929" data-radius="150">
+  <h3 class="place-title"><span class="place-num-circle">10</span><span>Омский музыкальный театр</span></h3>
+  <div class="place-photo-wrap"><img class="place-photo" src="images/foto-10.jpg" alt="Омский музыкальный театр" loading="lazy"></div>
+  <p class="place-desc">Среди интеллигенции Омска и по сей день идут споры о том, уродует ли здание музыкального театра облик Омска или нет. Здание действительно напоминает гигантский трамплин. Несмотря на всё это, театр ежегодно открывает очередной театральный сезон и радует публику новыми постановками. Убранство и акустика зала очень высокого качества, репертуар подобран со вкусом. Одно время мне очень нравилась постановка «Летучей мыши», так что искренне всем советую его посетить. Сделал фото? Значит идём дальше.</p>
+  <div class="place-hours">🕒 Ежедневно с 00:00 до 24:00</div>
+  <div class="place-actions">
+    <a href="https://yandex.ru/maps/-/CXTvzXlO" target="_blank" rel="noopener" class="sq-btn" title="Открыть на карте"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.5-7-11a7 7 0 1 1 14 0c0 4.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></a>
+    <a href="https://www.muzteatr-omsk.ru/" target="_blank" rel="noopener" class="sq-btn" title="Сайт"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></a>
+    <button type="button" class="sq-btn" title="Сделать фото" onclick="openPhotoCheckin('10')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button>
+    <a href="tel:+73812318138" class="sq-btn" title="Позвонить"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></a>
+  </div>
+  <div id="checkin-box-10" class="demo-check-label"></div>
+</article>
+
+<!-- Карточка №11 -->
+<article class="place-item" id="place-11" data-lat="54.98193" data-lon="73.378286" data-radius="150">
+  <h3 class="place-title"><span class="place-num-circle">11</span><span>Памятник Ленину</span></h3>
+  <div class="place-photo-wrap"><img class="place-photo" src="images/foto-11.jpg" alt="Памятник Ленину" loading="lazy"></div>
+  <p class="place-desc">Вы не задумывались о том, что, возможно, у нас в стране было так много памятников Ленину из-за того, что от нас скрыли информацию о войне его клонов с армией Медузы Горгоны?
+Вот и у нас в городе хватает этих самых памятников, но этот, установленный в 1957 году на месте Ильинского собора, насколько я знаю, самый первый и самый известный. Так что обязательно сделайте его фото. Потом похвастаетесь перед друзьями.<br><br>
+</p>
+  <div class="place-hours">🕒 Ежедневно с 00:00 до 24:00</div>
+  <div class="place-actions">
+    <a href="https://yandex.ru/maps/-/CXTzmD8x" target="_blank" rel="noopener" class="sq-btn" title="Открыть на карте"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.5-7-11a7 7 0 1 1 14 0c0 4.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></a>
+    <a href="http://leninstatues.ru/place/omsk" target="_blank" rel="noopener" class="sq-btn" title="Сайт"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></a>
+    <button type="button" class="sq-btn" title="Сделать фото" onclick="openPhotoCheckin('11')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button>
+  </div>
+  <div id="checkin-box-11" class="demo-check-label"></div>
+</article>
+
+
+<!-- Карточка №12 -->
+<article class="place-item" id="place-12" data-lat="54.982115" data-lon="73.377175" data-radius="150">
+  <h3 class="place-title"><span class="place-num-circle">12</span><span>Аллея олимпийских чемпионов</span></h3>
+  <div class="place-photo-wrap"><img class="place-photo" src="images/foto-12.jpg" alt="Аллея олимпийских чемпионов" loading="lazy"></div>
+  <p class="place-desc">Мне кажется, очень важно, что омичи имеют возможность посмотреть на своих спортивных героев. Омск - город с очень большими спортивными традициями. Здесь и трёх-, и двукратные олимпийские чемпионы, люди, которых знает весь мир. У молодого поколения есть ориентир, на который надо равняться. Важно сохранять память о наших великих спортсменах. Вполне нормально, что их увековечили ещё при жизни.<br><br>
+Среди героев на аллее: Юрий Титов, Александр Музыченко, Алексей Тищенко, Евгения Канаева, Виталина Бацарашкина, Александр Кузюков, Наталья Гудкова и другие прославленные спортсмены.<br><br>
+Сделали контрольное фото? Ну и отлично! Значит пошли на ту сторону речки смотреть на исторический центр Омска.</p>
+  <div class="place-hours">🕒 Ежедневно с 00:00 до 24:00</div>
+  <div class="place-actions">
+    <a href="https://yandex.ru/maps/-/CXTCJ05b" target="_blank" rel="noopener" class="sq-btn" title="Открыть на карте"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.5-7-11a7 7 0 1 1 14 0c0 4.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></a>
+    <a href="https://eurasia.today/news/v-omske-otkrylas-alleya-olimpiyskikh-chempionov/" target="_blank" rel="noopener" class="sq-btn" title="Сайт"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></a>
+    <button type="button" class="sq-btn" title="Сделать фото" onclick="openPhotoCheckin('12')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button>
+  </div>
+  <div id="checkin-box-12" class="demo-check-label"></div>
+</article>
+
+
+<!-- Карточка №13 -->
+<article class="place-item" id="place-13" data-lat="54.983572" data-lon="73.37556" data-radius="150">
+  <h3 class="place-title"><span class="place-num-circle">13</span><span>Любинский проспект</span></h3>
+  <div class="place-photo-wrap"><img class="place-photo" src="images/foto-13.jpg" alt="Любинский проспект" loading="lazy"></div>
+  <p class="place-desc">В последнее время Любинский проспект (неофициальное название части улицы Ленина) стал знаковым местом для омичей. А проект «Пешеходный Любинский» — знаковым и регулярным событием Омска как Культурной столицы России в 2026 году.<br><br>
+
+В дореволюционной России эта улица называлась Чернавинский проспект. Здесь располагались торговые ряды и центральные магазины, включая знаменитый магазин купчихи Марии Шаниной. Своё теперешнее название эта улица получила из-за того, что с 1851 года здесь находилась Любина роща (названа «Любиной» по имени умершей жены генерал-губернатора Гасфорда).<br><br>
+
+По факту это и есть тот самый центр Омска. Ни одного здания, построенного позднее 1907 года, вы тут не увидите. Так что можете снимать вообще всё, что увидите на своём пути. Уже второй год подряд в рамках проекта «Пешеходный Любинский» эту улицу перекрывали для движения транспорта на выходных, и здесь проходили различные массовые мероприятия.<br><br>
+
+Кстати, если устали или проголодались, самое время зайти куда-нибудь и перекусить. Именно в этой локации наблюдается самая большая концентрация кафе и ресторанов в городе Омске. Вот, например, прямо перед вами находится кофейня <a href="https://www.coffee-anytime.ru/omsk#newitems" target="_blank">Coffee Anytime</a>, которая является партнёром нашего проекта и предоставит вам персональную скидку на весь ассортимент своего меню.</p>
+  <div class="place-hours">🕒 Ежедневно с 00:00 до 24:00</div>
+  <div class="place-actions">
+    <a href="https://yandex.ru/maps/-/CXTzNM8a" target="_blank" rel="noopener" class="sq-btn" title="Открыть на карте"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.5-7-11a7 7 0 1 1 14 0c0 4.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></a>
+    <button type="button" class="sq-btn" title="Сделать фото" onclick="openPhotoCheckin('13')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button>
+  </div>
+  <div id="checkin-box-13" class="demo-check-label"></div>
+</article>
+
+
+<!-- Карточка №14 -->
+<article class="place-item" id="place-14" data-lat="54.983479" data-lon="73.376199" data-radius="150">
+  <h3 class="place-title"><span class="place-num-circle">14</span><span>Городовой</span></h3>
+  <div class="place-photo-wrap"><img class="place-photo" src="images/foto-14.jpg" alt="Городовой" loading="lazy"></div>
+  <p class="place-desc">На другой стороне Любинского проспекта установлена эта жанровая скульптура «Городовой», изображающая стража порядка в дореволюционной форме. Рядом с ним — его верный спаниель Узли, спокойный, будто знает все городские секреты. <br><br>
+
+Существует традиция потереть нос городовому и голову собаке, чтобы сбылись желания. Не знаю, работает ли это на практике, но голова у собаки блестит, как солнышко. Так что, после того как сделаете фото скульптуры, на всякий случай потрите голову и нос. Главное — не перепутать! Голову — собаке, нос — городовому</p>
+  <div class="place-hours">🕒 Ежедневно с 00:00 до 24:00</div>
+  <div class="place-actions">
+    <a href="https://yandex.ru/maps/-/CXT7FL2P" target="_blank" rel="noopener" class="sq-btn" title="Открыть на карте"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.5-7-11a7 7 0 1 1 14 0c0 4.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></a>
+    <button type="button" class="sq-btn" title="Сделать фото" onclick="openPhotoCheckin('14')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button>
+  </div>
+  <div id="checkin-box-14" class="demo-check-label"></div>
+</article>
+
+
+<!-- Карточка №15 -->
+<article class="place-item" id="place-15" data-lat="54.98601" data-lon="73.374706" data-radius="150">
+  <h3 class="place-title"><span class="place-num-circle">15</span><span>Любочка</span></h3>
+  <div class="place-photo-wrap"><img class="place-photo" src="images/foto-15.jpg" alt="Любочка" loading="lazy"></div>
+  <p class="place-desc">Синенькая юбочка,<br>
+Ленточка в косе.<br>
+Кто не знает Любочку?<br>
+Любу знают все.<br><br>
+
+И это действительно так. «Любочка» — это жанровая скульптура, установленная в Омске в 1999 году и посвящённая Любови Гасфорд, супруге генерал-губернатора Сибири. Омичи и гости города очень любят фотографироваться в обнимку с Любочкой. Ну а вы чем хуже их? Скорее делайте фото, и пойдём знакомиться со Степанычем.</p>
+  <div class="place-hours">🕒 Ежедневно с 00:00 до 24:00</div>
+  <div class="place-actions">
+    <a href="https://yandex.ru/maps/-/CXTCzQ8n" target="_blank" rel="noopener" class="sq-btn" title="Открыть на карте"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.5-7-11a7 7 0 1 1 14 0c0 4.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></a>
+    <a href="https://eurasia.today/news/v-omske-otkrylas-alleya-olimpiyskikh-chempionov/" target="_blank" rel="noopener" class="sq-btn" title="Сайт"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></a>
+    <button type="button" class="sq-btn" title="Сделать фото" onclick="openPhotoCheckin('15')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button>
+  </div>
+  <div id="checkin-box-15" class="demo-check-label"></div>
+</article>
+
+
+<!-- Карточка №16 -->
+<article class="place-item" id="place-16" data-lat="54.985365" data-lon="73.374408" data-radius="150">
+  <h3 class="place-title"><span class="place-num-circle">16</span><span>Степаныч</span></h3>
+  <div class="place-photo-wrap"><img class="place-photo" src="images/foto-16.jpg" alt="Степаныч" loading="lazy"></div>
+  <p class="place-desc">— Знакомьтесь, ребята, это Степан Степаныч. Самый известный сантехник не только Омска, но и всей страны. В нашем городе он поселился в августе 1998 года. Его прописку в Омске организовали бывший мэр Валерий Рощупкин и компания «Водоканал».<br>
+
+— Степаныч, это ребята. Они сейчас сделают пару фото на память с тобою и пойдут дальше по своему маршруту который уже близится к своему логическому завершению.</p>
+  <div class="place-hours">🕒 Ежедневно с 00:00 до 24:00</div>
+  <div class="place-actions">
+    <a href="https://yandex.ru/maps/-/CXTGAX8p" target="_blank" rel="noopener" class="sq-btn" title="Открыть на карте"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.5-7-11a7 7 0 1 1 14 0c0 4.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></a>
+    <button type="button" class="sq-btn" title="Сделать фото" onclick="openPhotoCheckin('16')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button>
+  </div>
+  <div id="checkin-box-16" class="demo-check-label"></div>
+</article>
+
+
+<!-- Карточка №17 -->
+<article class="place-item" id="place-17" data-lat="54.984911" data-lon="73.37323" data-radius="150">
+  <h3 class="place-title"><span class="place-num-circle">17</span><span>Улица Карла Либкнехта</span></h3>
+  <div class="place-photo-wrap"><img class="place-photo" src="images/foto-17.jpg" alt="Улица Карла Либкнехта" loading="lazy"></div>
+  <p class="place-desc">Я каждый день хожу по этой улице на работу и не перестаю удивляться. Откуда в центре Омска мог взяться питерский квартал с замкнутыми дворами-колодцами? А дело в том, что 112 лет назад страховое общество «Саламандра» решило открыть в Омске свой офис и построило вот это здание, которое сейчас считается достопримечательностью нашего города и архитектурным памятником. Вообще вся эта улица напоминает мне, да и не только мне, не то Питер, не то Вену.<br><br>
+
+«Саламандра» — это два трёхэтажных корпуса, между которыми заключён тот самый двор-колодец в лучших питерских мотивах. Вход в него, правда, запрещён. Один корпус выходит фасадом на улицу Карла Либкнехта, второй — на Музейную. Здание было построено в 1914 году. К 1915 году в нём работали биржа, Русский внешнеторговый банк, размещались квартиры для служащих. С 1918 до 1919 года в здании находилась гимназия, в которой учился писатель Леонид Мартынов. Сейчас в корпусе, обращённом на улицу Либкнехта, работает городская поликлиника № 1, а в здании на Музейной находится центр  <a href="https://vrubel.ru">«Эрмитаж-Сибирь»</a>, который я вам настоятельно рекомендую посетить.<br><br>
+
+Напротив «Саламандры» находится не менее красивое здание бывшего товарищества Российско-американской резиновой мануфактуры «Треугольник». Оно тоже является памятником истории и архитектуры и было построено в то же время по проекту того же архитектора — Николая Николаевича Верёвкина. Сегодня в отреставрированном здании на ул. Карла Либкнехта, 2 находится офисный центр «Треугольник», а на всей этой улице очень любят фотографироваться новобрачные.</p>
+  <div class="place-hours">🕒 Ежедневно с 00:00 до 24:00</div>
+  <div class="place-actions">
+    <a href="https://yandex.ru/maps/-/CXTGnWO2" target="_blank" rel="noopener" class="sq-btn" title="Открыть на карте"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.5-7-11a7 7 0 1 1 14 0c0 4.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></a>
+    <button type="button" class="sq-btn" title="Сделать фото" onclick="openPhotoCheckin('17')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button>
+    <a href="tel:+79588540590" class="sq-btn" title="Позвонить"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></a>
+  </div>
+  <div id="checkin-box-17" class="demo-check-label"></div>
+</article>
+
+
+<!-- Карточка №18 -->
+<article class="place-item" id="place-18" data-lat="54.983636" data-lon="73.373037" data-radius="150">
+  <h3 class="place-title"><span class="place-num-circle">18</span><span>Ресторан Сибирская корона</span></h3>
+  <div class="place-photo-wrap"><img class="place-photo" src="images/foto-18.jpg" alt="Ресторан Сибирская корона" loading="lazy"></div>
+  <p class="place-desc">Вот мы с вами и добрались до финала. А значит пришло время поставить завершающую точку: сделать фото одного из самых известных и старых ресторанов этого города, войти внутрь чтобы забрать свой памятный сувенир, выпить бокал пива или чашку чая и пойти в <f href="https://yandex.ru/maps/-/CXTKeJoc">планетарий</a> чтобы посмотреть на планеты и звёзды. Сам я там правда никогда не был, но чисто теоретически должно быть интересно!</p>
+  <div class="place-hours">🕒 Ежедневно с 11:00 до 24:00</div>
+  <div class="place-actions">
+    <a href="https://yandex.ru/maps/-/CXTKQ-I5" target="_blank" rel="noopener" class="sq-btn" title="Открыть на карте"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.5-7-11a7 7 0 1 1 14 0c0 4.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></a>
+    <a href="https://sibkoromsk.ru/partizan" target="_blank" rel="noopener" class="sq-btn" title="Сайт"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></a>
+    <a href="https://vk.ru/sibkoromsk" target="_blank" rel="noopener" class="sq-btn" title="Соцсети"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></a>
+    <button type="button" class="sq-btn" title="Сделать фото" onclick="openPhotoCheckin('18')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button>
+    <button type="button" class="sq-btn" title="Сканировать чек" onclick="openQrCheckin('18')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg></button>
+    <a href="tel:+79588540590" class="sq-btn" title="Позвонить"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></a>
+  </div>
+  <div id="checkin-box-18" class="demo-check-label"></div>
+</article>
+
+      <div id="places-list"></div>
+    </div>
+  </div>
+
+  <!-- Модальное окно: Наши партнёры -->
+  <div class="modal-overlay" id="modal-partners" onclick="closeOnBg(event, 'modal-partners')">
+    <div class="modal-window">
+      <button class="modal-close" onclick="closeModal('modal-partners')">&times;</button>
+      <div class="modal-header-pad">
+        <h2>Наши партнёры</h2>
+      </div>
+      <div id="partners-list"></div>
+    </div>
+  </div>
+
+  <!-- Модальное окно: ID участника -->
+  <div class="modal-overlay" id="modal-id" onclick="closeOnBg(event, 'modal-id')">
+    <div class="modal-window">
+      <button class="modal-close" onclick="closeModal('modal-id')">&times;</button>
+      <div class="id-card-box">
+        <h2 class="id-code-title" id="player-id-title">ID-000000</h2>
+        <div class="qr-pulse-wrap">
+          <div id="player-qrcode"></div>
+          <div class="qr-digits" id="qr-digits">ID-000000</div>
+        </div>
+        <span class="progress-pill" id="id-progress-text">Прогресс: <b>0/18</b></span>
+        <span class="status-pill" id="id-status-text">Статус: Новичок</span>
+
+        <div class="id-instructions">
+          <p style="font-size:16px; color:#18353d;"><b>Что это за код?</b></p>
+          <p>Это ваш личный ключ участника нашего квеста, который хранится в вашем телефоне, и все ваши достижения записываются именно на него. Не важно, когда и где вы начнёте и закончите эту игру — ваш игровой прогресс будет сохранён вне зависимости от того, как вы продолжите свою игру: в браузере своего телефона или установите наше приложение.</p>
+          <p>Ко всему прочему, этот код нужен для того, чтобы вы в процессе своего движения по маршруту смогли получать скидки и подарки от партнёров нашей игры.</p>
+          <p>При посещении заведения-партнёра откройте этот экран и покажите свой персональный QR-код сотруднику на кассе. Сотрудник отсканирует ваш код и вручит вам подарок или предоставит скидку при оплате покупок.</p>
+          <p><b>Помните!</b> Чем больше секторов вы уже открыли, тем выше ваш статус участника и тем более интересные предложения могут сделать лично вам наши партнёры.</p>
+        </div>
+
+        <div class="id-tools-box">
+          <div class="tools-row">
+            <button type="button" class="tool-btn" onclick="downloadKeyFile()">💾 Скачать ключ</button>
+            <button type="button" class="tool-btn" onclick="document.getElementById('key-upload').click()">📂 Загрузить ключ</button>
+            <button type="button" class="tool-btn" onclick="toggleStaffPanel()">🔐 Персонал</button>
+            <input type="file" id="key-upload" accept=".key,.json" style="display:none" onchange="uploadKeyFile(event)">
+          </div>
+
+          <div class="staff-panel" id="staff-panel">
+            <div style="font-weight:700; margin-bottom:6px;">Запрос к серверу</div>
+            <input type="password" class="demo-input" id="staff-pin-input" placeholder="ПИН-код заведения (демо: 1234)">
+            <input type="text" class="demo-input" id="staff-id-input" placeholder="ID гостя (например, ID-123456)">
+            <button type="button" class="action-btn" style="width:100%; justify-content:center;" onclick="checkGuestStaff()">Проверить статус</button>
+            <div id="staff-check-result" style="margin-top:10px; font-size:14px;"></div>
+
+            <div style="margin-top:14px; padding-top:12px; border-top:1px dashed #cbd5e1; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+              <label style="display:inline-flex; align-items:center; gap:8px; font-size:13.5px; font-weight:600; color:#18353d; cursor:pointer;">
+                <input type="checkbox" id="demo-mode-toggle" style="width:16px; height:16px; accent-color:#18353d;" onchange="toggleDemoMode(this.checked)">
+                <span>Демо-режим (чекбоксы)</span>
+              </label>
+              <button type="button" class="tool-btn" style="flex:0 0 auto; padding:7px 12px; font-size:12.5px;" onclick="resetDemoProgress()">🔄 Сбросить прогресс</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно: Фото на память -->
+  <div class="modal-overlay" id="modal-photo" onclick="closeOnBg(event, 'modal-photo')">
+    <div class="modal-window" style="min-height:auto; max-width:460px; margin-top:30px;">
+      <button class="modal-close" onclick="closeModal('modal-photo')">&times;</button>
+      <div class="modal-header-pad">
+        <h2 style="font-family:Georgia,'Times New Roman',serif; font-style:italic;">Фото на память</h2>
+
+        <!-- Экран 1: До съёмки -->
+        <div id="photo-step-1">
+          <p style="margin-top:10px; font-size:14.5px; line-height:1.55; color:#334155;">Если вы уже добрались до нужного места, включите GPS навигацию на своём телефоне и сделайте хотя бы один снимок для подтверждения своего нахождения в правильной точке маршрута. Этот кадр мы оформим в виде открытки, которую вы сможете либо скачать, либо поделиться ею в своих соцсетях.</p>
+          <div id="geo-status-badge" style="margin-top:10px; font-size:13px; font-weight:600; color:#18353d;"></div>
+          <input type="file" id="camera-file-input" accept="image/*" capture="environment" style="display:none" onchange="handlePhotoCapture(event)">
+          <button type="button" class="action-btn" onclick="document.getElementById('camera-file-input').click()" style="width:100%; justify-content:center; margin-top:16px; padding:12px 18px; font-size:15px;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            <span>Включить камеру</span>
+          </button>
+        </div>
+
+        <!-- Экран 2: После съёмки -->
+        <div id="photo-step-2" style="display:none;">
+          <div style="margin-top:8px; color:#15803d; font-size:15px; font-weight:700;">✓ Локация открыта</div>
+          <canvas id="framed-photo-canvas" style="width:100%; border-radius:12px; margin-top:14px; display:block; box-shadow:0 8px 24px rgba(0,0,0,0.18);"></canvas>
+          <div style="display:flex; gap:10px; margin-top:14px; flex-wrap:wrap;">
+            <button type="button" class="action-btn" onclick="saveFramedPhoto()" style="flex:1; min-width:160px; justify-content:center; padding:11px 14px;">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>Скачать открытку</span>
+            </button>
+            <button type="button" class="action-btn" onclick="shareFramedPhoto()" style="flex:1; min-width:160px; justify-content:center; padding:11px 14px;">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+              <span>Показать друзьям</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Экран 3: После скачивания открытки -->
+        <div id="photo-step-3" style="display:none;">
+          <p style="margin-top:10px; font-size:14.5px; line-height:1.55; color:#334155;">Локация уже открыта, но мы не ограничиваем вас в количестве сделанных на этом месте фотографий, так что можете сделать ещё одну, две и сто фотографий, и из всех этих фото мы поможем вам сделать памятные открытки.</p>
+          <button type="button" class="action-btn" onclick="document.getElementById('camera-file-input').click()" style="width:100%; justify-content:center; margin-top:16px; padding:12px 18px; font-size:15px;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            <span>Включить камеру</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Модальное окно: Сканер QR-кода / чека -->
+  <div class="modal-overlay" id="modal-scanner" onclick="closeOnBg(event, 'modal-scanner')">
+    <div class="modal-window" style="min-height:auto; max-width:460px; margin-top:30px;">
+      <button class="modal-close" onclick="closeModal('modal-scanner')">&times;</button>
+      <div class="modal-header-pad">
+        <h2>Сканирование QR</h2>
+        <p id="scan-spot-name" style="margin-top:6px; font-size:15px; font-weight:700; color:#18353d;"></p>
+        <p id="scan-help-text" style="margin-top:8px; font-size:14px; line-height:1.55; color:#475569;">Для отметки в отдельных локациях вам будет нужно купить что-либо в заведениях — участниках нашего проекта и отсканировать QR-код с кассового чека, расположенный под итоговой суммой расчёта.</p>
+
+        <button type="button" class="action-btn" id="btn-start-scan" onclick="startQrCamera()" style="width:100%; justify-content:center; margin-top:16px; padding:12px 18px; font-size:15px;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
+          <span>Включить сканер</span>
+        </button>
+        <div id="qr-reader-box" style="width:100%; margin-top:14px; border-radius:12px; overflow:hidden; background:#0f172a; display:none;"></div>
+        <div id="scan-status-msg" style="margin-top:10px; font-size:13.5px; color:#18353d; font-weight:600;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно: Финальное поздравление (18/18) -->
+  <div class="modal-overlay" id="modal-victory" onclick="closeOnBg(event, 'modal-victory')">
+    <div class="modal-window" style="min-height:auto; max-width:480px; margin-top:24px; text-align:center;">
+      <button class="modal-close" onclick="closeModal('modal-victory')">&times;</button>
+      <div class="modal-header-pad">
+        <h2 style="padding-right:0;">Спасибо!</h2>
+        <p style="margin-top:8px; font-size:14.5px; color:#334155;">Все 18 локаций пройдены.<br> Вы получили статус<br> <b>«Легенда города»</b>!</p>
+        <img id="victory-img" src="images/final.jpg" alt="Поздравление с победой" style="width:100%; border-radius:12px; margin-top:14px; display:block; box-shadow:0 8px 24px rgba(0,0,0,0.18);">
+        <a href="images/final.jpg" download="Privet-iz-Omska-Pobeda.jpg" class="action-btn" style="width:100%; justify-content:center; margin-top:16px; padding:12px 18px; font-size:15px;">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Скачать поздравление</span>
+        </a>
+        <audio id="victory-audio" src="final.mp3" preload="auto"></audio>
+      </div>
+    </div>
+  </div>
+
+<script>
+
+    /* === БЛОК 5: ДАННЫЕ ПАРТНЁРОВ === */
+    const MAP_HOST = 'https://yandex.ru/maps/?text=Омск+';
+
+
+    const PARTNERS = [
+      ['Кофейня «Сибирский Брю»', 'Спешелти-кофейня в центре Омска с авторскими напитками на сибирских травах и свежей выпечкой. Скидка 15% по карте участника.', 'https://' + 'example.' + 'com', 'https://' + 'vk.' + 'com'],
+      ['Гастробар «Иртыш и Тайга»', 'Современная локальная кухня: пельмени с дичью, строганина и десерты из таёжных ягод. Комплимент к ужину при предъявлении ID.', 'https://' + 'example.' + 'com', 'https://' + 'vk.' + 'com'],
+      ['Сувенирная лавка «Омский Характер»', 'Локальный мерч, открытки омских иллюстраторов, значки и подарки с душой Сибири. Скидка 10% на весь ассортимент.', 'https://' + 'example.' + 'com', 'https://' + 'vk.' + 'com'],
+      ['Экскурсионное бюро «Пешком по Омску»', 'Авторские прогулки по купеческому центру, Омской крепости и закрытым дворикам. Бесплатный аудиогид участникам квеста.', 'https://' + 'example.' + 'com', 'https://' + 'vk.' + 'com'],
+      ['Ресторан-пивоварня «Купеческий Двор»', 'Уютный семейный ресторан в историческом особняке на Любинском проспекте. Фирменный напиток в подарок.', 'https://' + 'example.' + 'com', 'https://' + 'vk.' + 'com']
+    ];
+
+
+    /* === БЛОК 6: ЛОГИКА РЕНДЕРА И УПРАВЛЕНИЯ === */
+    const API_ID = 'AKfycbzaLLLXoZq7L2EYk-VtyRlUTD2QQTmGXA1cxjO9tFSwbf_pqcOG34_Ofu1qjiC-sYcxOw';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbzaLLLXoZq7L2EYk-VtyRlUTD2QQTmGXA1cxjO9tFSwbf_pqcOG34_Ofu1qjiC-sYcxOw/exec';
+
+    // Правила проверки для каждой карточки (1..18)
+    const CHECKIN_RULES = {
+      1: { type: 'geo', lat: 54.940352, lon: 73.382167, radius: 250 }, // Впишите сюда координаты дома для теста (lat, lon) и радиус в метрах
+      2: { type: 'receipt', fn: '*', minDate: '20260101' }            // Впишите 16-значный номер ФН из чека вместо '*' для строгой привязки к кассе
+    };
+
+    function safeGet(k, def) { try { return localStorage.getItem(k) || def; } catch (e) { return def; } }
+    function safeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+    function calcDistanceMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371000;
+      const toRad = d => d * Math.PI / 180;
+      const dLat = toRad(lat2 - lat1), dLon = toRad(lon2 - lon1);
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+      return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+    }
+
+    function sendCheckinToSheet(spotNum, method, proofData, fp = '') {
+      const payload = {
+        action: 'checkin',
+        playerId: safeGet('omsk_player_id', ''),
+        spot: spotNum,
+        method: method,
+        proof: proofData,
+        fp: fp,
+        timestamp: new Date().toISOString()
+      };
+      return fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      }).then(r => r.json()).catch(() => ({ status: 'offline' }));
+    }
+
+    let openedSectors = [];
+    try { openedSectors = JSON.parse(safeGet('omsk_opened_sectors', '[]')); } catch (e) { openedSectors = []; }
+
+    function initPlayerId() {
+      let pid = safeGet('omsk_player_id', '');
+      if (!pid || pid.startsWith('PG-')) {
+        const digits = pid ? pid.replace(/\D/g, '') : Math.floor(100000 + Math.random() * 900000);
+        pid = 'ID-' + digits;
+        safeSet('omsk_player_id', pid);
+      }
+      document.getElementById('player-id-title').textContent = pid;
+      document.getElementById('qr-digits').textContent = pid;
+      renderQRCode(pid);
+
+      fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'register', playerId: pid })
+      }).catch(() => {});
+    }
+
+    function getPlayerStatus(count) {
+      if (count >= 18) return 'Легенда города';
+      if (count >= 13) return 'Почётный гость';
+      if (count >= 7) return 'Знаток Омска';
+      if (count >= 3) return 'Исследователь';
+      return 'Новичок';
+    }
+
+    function renderQRCode(text) {
+      const box = document.getElementById('player-qrcode');
+      box.innerHTML = '';
+      if (window.QRCode) {
+        new QRCode(box, { text: text, width: 170, height: 170, colorDark: '#18353d', colorLight: '#ffffff' });
+      } else {
+        const s = document.createElement('script');
+        s.src = 'https://' + 'cdnjs.cloudflare.' + 'com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
+        s.onload = () => { box.innerHTML = ''; new QRCode(box, { text: text, width: 170, height: 170, colorDark: '#18353d', colorLight: '#ffffff' }); };
+        document.head.appendChild(s);
+      }
+    }
+    initPlayerId();
+
+    function toggleCityMenu(e) { e.stopPropagation(); document.getElementById('city-dropdown').classList.toggle('open'); }
+    function selectCity(name, btn) {
+      document.getElementById('city-current').textContent = name;
+      document.querySelectorAll('.city-option').forEach(el => el.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('city-dropdown').classList.remove('open');
+    }
+    document.addEventListener('click', (e) => {
+      const dd = document.getElementById('city-dropdown');
+      if (dd && !dd.contains(e.target)) dd.classList.remove('open');
+    });
+
+    const ICON_PIN = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.5-7-11a7 7 0 1 1 14 0c0 4.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>`;
+    const ICON_WEB = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>`;
+    const ICON_CAM = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>`;
+    const ICON_SCAN = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>`;
+    const ICON_PHONE = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`;
+    const ICON_AUDIO = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`;
+    const ICON_SOCIAL = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>`;
+
+    const grid = document.getElementById('postcard-grid');
+    const list = document.getElementById('places-list');
+    const partnersList = document.getElementById('partners-list');
+
+    function syncUnlockedCells() {
+      const bg = document.querySelector('.page-bg');
+      if (!bg) return;
+      const bgW = bg.offsetWidth;
+      document.querySelectorAll('.grid-cell').forEach(cell => {
+        cell.style.backgroundSize = `${bgW}px auto`;
+        cell.style.backgroundPosition = `-${cell.offsetLeft}px -${cell.offsetTop}px`;
+      });
+    }
+    window.addEventListener('resize', syncUnlockedCells);
+    window.addEventListener('load', syncUnlockedCells);
+
+    let isDemoMode = safeGet('omsk_demo_mode', '0') === '1';
+
+    function renderAllCardsCheckState() {
+      const toggleEl = document.getElementById('demo-mode-toggle');
+      if (toggleEl) toggleEl.checked = isDemoMode;
+      for (let num = 1; num <= 18; num++) {
+        const card = document.getElementById(`place-${num}`);
+        if (!card) continue;
+        let box = document.getElementById(`checkin-box-${num}`);
+        if (!box) {
+          box = document.createElement('div');
+          box.id = `checkin-box-${num}`;
+          box.className = 'demo-check-label';
+          card.appendChild(box);
+        }
+        if (openedSectors.includes(num)) {
+          box.innerHTML = `<span style="color:#15803d; font-weight:700;">✓ Локация открыта</span>`;
+        } else if (isDemoMode) {
+          box.innerHTML = `<input type="checkbox" class="demo-place-cb" aria-label="Отметить" onchange="toggleDemoPlace(${num}, this.checked)">`;
+        } else {
+          box.innerHTML = '';
+        }
+      }
+    }
+
+    function toggleDemoMode(enabled) {
+      isDemoMode = enabled;
+      safeSet('omsk_demo_mode', enabled ? '1' : '0');
+      renderAllCardsCheckState();
+    }
+
+    function updateProgressUI() {
+      const cnt = openedSectors.length;
+      document.getElementById('id-progress-text').innerHTML = `Прогресс: <b>${cnt}/18</b>`;
+      const stEl = document.getElementById('id-status-text');
+      if (stEl) stEl.textContent = `Статус: ${getPlayerStatus(cnt)}`;
+      document.querySelectorAll('.grid-cell').forEach((cell, idx) => {
+        cell.classList.toggle('unlocked', openedSectors.includes(idx + 1));
+      });
+      renderAllCardsCheckState();
+      syncUnlockedCells();
+    }
+
+    function triggerVictoryScreen() {
+      document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open'));
+      openModal('modal-victory');
+      const audio = document.getElementById('victory-audio');
+      if (audio) {
+        audio.currentTime = 0;
+        audio.play().catch(() => {});
+      }
+    }
+
+    function toggleDemoPlace(idx, checked) {
+      const wasBelow18 = openedSectors.length < 18;
+      if (checked && !openedSectors.includes(idx)) {
+        openedSectors.push(idx);
+        safeSet('omsk_opened_sectors', JSON.stringify(openedSectors));
+      }
+      updateProgressUI();
+      if (wasBelow18 && openedSectors.length >= 18) {
+        setTimeout(triggerVictoryScreen, 400);
+      }
+    }
+
+    function resetDemoProgress() {
+      openedSectors = [];
+      try {
+        localStorage.removeItem('omsk_opened_sectors');
+        localStorage.removeItem('omsk_used_receipts');
+      } catch (e) {}
+      updateProgressUI();
+    }
+    for (let idx = 1; idx <= 18; idx++) {
+      const isOpened = openedSectors.includes(idx);
+      const cell = document.createElement('a');
+      cell.href = `#place-${idx}`;
+      cell.className = 'grid-cell' + (isOpened ? ' unlocked' : '');
+      cell.setAttribute('aria-label', `Локация №${idx}`);
+      cell.onclick = (e) => { e.preventDefault(); openPlaceAnchor(`place-${idx}`); };
+      grid.appendChild(cell);
+    }
+
+    PARTNERS.forEach((pt, i) => {
+      const item = document.createElement('article');
+      item.className = 'place-item';
+      item.innerHTML = `
+        <h3 class="place-title"><span class="place-num-circle">${i + 1}</span><span>${pt[0]}</span></h3>
+        <div class="place-photo-wrap"><img class="place-photo" src="postcard.jpg" alt="${pt[0]}" loading="lazy"></div>
+        <p class="place-desc">${pt[1]}</p>
+        <div class="place-actions">
+          <a href="${MAP_HOST}${encodeURIComponent(pt[0])}" target="_blank" rel="noopener" class="sq-btn" title="На карте">${ICON_PIN}</a>
+          <a href="${pt[2]}" target="_blank" rel="noopener" class="sq-btn" title="Сайт">${ICON_WEB}</a>
+          <a href="${pt[3]}" target="_blank" rel="noopener" class="sq-btn" title="Соцсети">${ICON_SOCIAL}</a>
+          <a href="tel:+73812000000" class="sq-btn" title="Позвонить">${ICON_PHONE}</a>
+        </div>
+      `;
+      partnersList.appendChild(item);
+    });
+
+    updateProgressUI();
+
+    function downloadKeyFile() {
+      const data = JSON.stringify({ pid: safeGet('omsk_player_id', ''), opened: openedSectors });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
+      a.download = 'player.key'; a.click();
+    }
+    function uploadKeyFile(e) {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = (ev) => {
+        const d = JSON.parse(ev.target.result);
+        if (d.pid) safeSet('omsk_player_id', d.pid);
+        if (Array.isArray(d.opened)) { openedSectors = d.opened; safeSet('omsk_opened_sectors', JSON.stringify(openedSectors)); }
+        initPlayerId(); updateProgressUI(); alert('Ключ участника восстановлен!');
+      };
+      r.readAsText(f);
+    }
+    function toggleStaffPanel() { document.getElementById('staff-panel').classList.toggle('open'); }
+    async function checkGuestStaff() {
+      const pin = document.getElementById('staff-pin-input').value.trim();
+      let gid = document.getElementById('staff-id-input').value.trim().toUpperCase();
+      if (gid && !gid.startsWith('ID-')) gid = 'ID-' + gid;
+      const out = document.getElementById('staff-check-result');
+      if (!gid) { out.innerHTML = '<span style="color:#dc2626;">Введите ID гостя</span>'; return; }
+      out.innerHTML = '⏳ Проверка в базе...';
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'verify_staff', pin: pin, playerId: gid })
+        });
+        const data = await res.json();
+        if (data.status === 'ok') {
+          out.innerHTML = `<div style="padding:10px;background:#dcfce7;border-radius:8px;color:#166534;"><b>✓ Статус подтверждён (${data.playerId}).</b><br>Игроком открыто <b>${data.count} из 18</b> возможных локаций (${data.statusText}).</div>`;
+        } else {
+          out.innerHTML = `<span style="color:#dc2626;">❌ ${data.message}</span>`;
+        }
+      } catch (e) {
+        out.innerHTML = '<span style="color:#dc2626;">Ошибка связи с таблицей</span>';
+      }
+    }
+
+function toggleMenu() { document.getElementById('burger-btn').classList.toggle('open'); document.getElementById('main-nav').classList.toggle('open'); }
+function openModal(id) {
+document.getElementById('burger-btn').classList.remove('open');
+document.getElementById('main-nav').classList.remove('open');
+document.getElementById(id).classList.add('open');
+}
+function openPlaceAnchor(anchorId) {
+openModal('modal-places');
+setTimeout(() => { const t = document.getElementById(anchorId); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 80);
+}
+    let activeCheckinIdx = null;
+    let lastFramedUrl = null;
+    let qrScannerInstance = null;
+    function completeCheckin(idx) {
+      const num = parseInt(idx, 10);
+      if (!num) return;
+      const wasBelow18 = openedSectors.length < 18;
+      if (!openedSectors.includes(num)) {
+        openedSectors.push(num);
+        safeSet('omsk_opened_sectors', JSON.stringify(openedSectors));
+      }
+      updateProgressUI();
+      if (wasBelow18 && openedSectors.length >= 18) {
+        setTimeout(triggerVictoryScreen, 600);
+      }
+    }
+
+    function openPhotoCheckin(idx) {
+      activeCheckinIdx = parseInt(idx, 10);
+      const isAlreadyOpen = openedSectors.includes(activeCheckinIdx);
+      document.getElementById('photo-step-1').style.display = isAlreadyOpen ? 'none' : 'block';
+      document.getElementById('photo-step-2').style.display = 'none';
+      document.getElementById('photo-step-3').style.display = isAlreadyOpen ? 'block' : 'none';
+      document.getElementById('camera-file-input').value = '';
+      document.getElementById('geo-status-badge').textContent = '';
+      openModal('modal-photo');
+    }
+
+    function shareFramedPhoto() {
+      const c = document.getElementById('framed-photo-canvas');
+      c.toBlob(async (blob) => {
+        if (!blob) return saveFramedPhoto();
+        const file = new File([blob], `omsk-spot-${activeCheckinIdx}.jpg`, { type: 'image/jpeg' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({
+              files: [file],
+              title: 'Привет из Омска!',
+              text: 'Привет из Омска!'
+            });
+          } catch (e) {}
+        } else {
+          saveFramedPhoto();
+          alert('Открытка сохранена в загрузки — теперь её можно отправить в любой мессенджер или соцсеть!');
+        }
+      }, 'image/jpeg', 0.95);
+    }
+
+    function drawDecorQrBadge(ctx, W, H, onReady) {
+      const qrLink = 'https://ru.wikipedia.org/wiki/%D0%9E%D0%BC%D1%81%D0%BA';
+      const boxSize = 160, qrSize = 136;
+      const bx = W - 95 - boxSize, by = H - 95 - boxSize;
+      const paintBadge = (qrCanvas) => {
+        ctx.save();
+        ctx.shadowColor = 'rgba(0,0,0,0.4)'; ctx.shadowBlur = 12;
+        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.roundRect(bx, by, boxSize, boxSize, 14); ctx.fill();
+        ctx.restore();
+        if (qrCanvas) ctx.drawImage(qrCanvas, bx + 12, by + 12, qrSize, qrSize);
+
+        const cx = bx + boxSize / 2, cy = by + boxSize / 2;
+        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(cx, cy, 22, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#18353d'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.save();
+        ctx.translate(cx - 12, cy - 12);
+        ctx.strokeStyle = '#18353d'; ctx.fillStyle = '#18353d'; ctx.lineWidth = 2.2;
+        ctx.stroke(new Path2D('M12 21s-7-6.5-7-11a7 7 0 1 1 14 0c0 4.5-7 11-7 11z'));
+        ctx.beginPath(); ctx.arc(12, 10, 2.5, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        onReady();
+      };
+
+      const buildQr = () => {
+        const tmp = document.createElement('div');
+        new QRCode(tmp, { text: qrLink, width: qrSize, height: qrSize, colorDark: '#18353d', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.H });
+        setTimeout(() => paintBadge(tmp.querySelector('canvas')), 30);
+      };
+
+      if (window.QRCode) buildQr();
+      else {
+        const s = document.createElement('script');
+        s.src = 'https://' + 'cdnjs.cloudflare.' + 'com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
+        s.onload = buildQr; s.onerror = () => paintBadge(null);
+        document.head.appendChild(s);
+      }
+    }
+
+    function handlePhotoCapture(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const geoBadge = document.getElementById('geo-status-badge');
+      geoBadge.textContent = '📡 Проверка геопозиции...';
+
+      const finishRender = (geoNote) => {
+        geoBadge.textContent = geoNote;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = async () => {
+            try { await document.fonts.ready; } catch (err) {}
+            const W = 900, H = 1200;
+            const c = document.getElementById('framed-photo-canvas');
+            c.width = W; c.height = H;
+            const ctx = c.getContext('2d');
+
+            const scale = Math.max(W / img.width, H / img.height) * 1.02;
+            const drawW = img.width * scale, drawH = img.height * scale;
+            ctx.drawImage(img, (W - drawW) / 2, (H - drawH) / 2, drawW, drawH);
+
+            ctx.save();
+            ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = 10;
+            ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 5; ctx.strokeRect(26, 26, W - 52, H - 52);
+            ctx.lineWidth = 2; ctx.strokeRect(38, 38, W - 76, H - 76);
+
+            ctx.translate(80, 300); ctx.rotate(-23 * Math.PI / 180);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = "74px 'PostcardFont', Georgia, serif";
+            ctx.fillText('Привет из Омска!', 0, 0);
+            ctx.restore();
+
+            drawDecorQrBadge(ctx, W, H, () => {
+              lastFramedUrl = c.toDataURL('image/jpeg', 0.95);
+              document.getElementById('photo-step-1').style.display = 'none';
+              document.getElementById('photo-step-3').style.display = 'none';
+              document.getElementById('photo-step-2').style.display = 'block';
+              completeCheckin(activeCheckinIdx);
+            });
+
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      };
+
+      const cardEl = document.getElementById(`place-${activeCheckinIdx}`);
+      const rule = CHECKIN_RULES[activeCheckinIdx] || {};
+      const targetLat = cardEl && cardEl.dataset.lat ? parseFloat(cardEl.dataset.lat) : rule.lat;
+      const targetLon = cardEl && cardEl.dataset.lon ? parseFloat(cardEl.dataset.lon) : rule.lon;
+      const targetRadius = cardEl && cardEl.dataset.radius ? parseInt(cardEl.dataset.radius, 10) : (rule.radius || 250);
+
+      if (!navigator.geolocation) {
+        geoBadge.style.color = '#dc2626';
+        geoBadge.textContent = '❌ Ваш браузер не поддерживает геолокацию.';
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const { latitude, longitude } = pos.coords;
+          if (!isNaN(targetLat) && !isNaN(targetLon)) {
+            const dist = calcDistanceMeters(latitude, longitude, targetLat, targetLon);
+            if (dist > targetRadius) {
+              geoBadge.style.color = '#dc2626';
+              geoBadge.textContent = `❌ Вы слишком далеко от точки (${dist} м при допустимых ${targetRadius} м). Подойдите ближе и попробуйте снова.`;
+              return;
+            }
+
+            sendCheckinToSheet(activeCheckinIdx, 'photo_gps', `${latitude.toFixed(5)},${longitude.toFixed(5)} (${dist}m)`);
+            finishRender(`📍 Точка подтверждена (расстояние: ${dist} м)`);
+          } else {
+            sendCheckinToSheet(activeCheckinIdx, 'photo_gps', `${latitude.toFixed(5)},${longitude.toFixed(5)}`);
+            finishRender(`📍 GPS подтверждён (${latitude.toFixed(4)}, ${longitude.toFixed(4)})`);
+          }
+        },
+        () => {
+          geoBadge.style.color = '#dc2626';
+          geoBadge.textContent = '❌ Не удалось получить GPS. Включите геолокацию на телефоне и разрешите доступ к ней в браузере.';
+        },
+        { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
+      );
+    }
+
+    function saveFramedPhoto() {
+      if (!lastFramedUrl) return;
+      const a = document.createElement('a');
+      a.href = lastFramedUrl; a.download = `omsk-spot-${activeCheckinIdx}.jpg`; a.click();
+      document.getElementById('photo-step-2').style.display = 'none';
+      document.getElementById('photo-step-3').style.display = 'block';
+    }
+    function openQrCheckin(idx) {
+      activeCheckinIdx = parseInt(idx, 10);
+      const titleEl = document.querySelector(`#place-${activeCheckinIdx} .place-title span:last-child`);
+      document.getElementById('scan-spot-name').textContent = titleEl ? titleEl.textContent : `Локация №${activeCheckinIdx}`;
+      document.getElementById('scan-help-text').style.display = 'block';
+      document.getElementById('qr-reader-box').style.display = 'none';
+      document.getElementById('btn-start-scan').style.display = 'flex';
+      document.getElementById('scan-status-msg').textContent = '';
+      openModal('modal-scanner');
+    }
+
+    function startQrCamera() {
+      const box = document.getElementById('qr-reader-box');
+      const btn = document.getElementById('btn-start-scan');
+      const status = document.getElementById('scan-status-msg');
+      document.getElementById('scan-help-text').style.display = 'none';
+      btn.style.display = 'none';
+      box.style.display = 'block';
+      status.textContent = '📡 Запуск камеры...';
+
+      const validateReceipt = (rawText) => {
+        const params = new URLSearchParams(rawText);
+        const fn = params.get('fn');
+        const fp = params.get('fp');
+        const t = params.get('t');
+        const s = params.get('s') || '0';
+        if (!fn || !fp || !t) {
+          return { ok: false, msg: '❌ Это не QR-код кассового чека. Отсканируйте квадратный код внизу чека.' };
+        }
+        const usedReceipts = JSON.parse(safeGet('omsk_used_receipts', '[]'));
+        if (usedReceipts.includes(fp)) {
+          return { ok: false, msg: '❌ Этот чек уже был использован ранее!' };
+        }
+        return { ok: true, proof: `fn=${fn}&fp=${fp}&t=${t}&s=${s}`, fp: fp };
+      };
+
+      const run = () => {
+        qrScannerInstance = new Html5Qrcode('qr-reader-box');
+        qrScannerInstance.start({ facingMode: 'environment' }, { fps: 10, qrbox: 220 }, async (decoded) => {
+          const res = validateReceipt(decoded);
+          if (!res.ok) {
+            status.style.color = '#dc2626';
+            status.textContent = res.msg;
+            return;
+          }
+          stopQrScanner();
+          status.style.color = '#18353d';
+          status.textContent = '⏳ Проверка чека в базе...';
+          const serverRes = await sendCheckinToSheet(activeCheckinIdx, 'receipt_qr', res.proof, res.fp);
+          if (serverRes && serverRes.status === 'error') {
+            status.style.color = '#dc2626';
+            status.textContent = '❌ ' + serverRes.message;
+            btn.style.display = 'flex';
+            return;
+          }
+          const usedReceipts = JSON.parse(safeGet('omsk_used_receipts', '[]'));
+          usedReceipts.push(res.fp);
+          safeSet('omsk_used_receipts', JSON.stringify(usedReceipts));
+          completeCheckin(activeCheckinIdx);
+          closeModal('modal-scanner');
+        })
+
+        .then(() => {
+          status.style.color = '#18353d';
+          status.textContent = 'Наведите камеру на QR-код кассового чека';
+        }).catch(() => {
+          status.style.color = '#dc2626';
+          status.textContent = 'Не удалось запустить камеру. Проверьте разрешения в браузере.';
+          btn.style.display = 'flex';
+        });
+      };
+
+      if (window.Html5Qrcode) { run(); }
+      else {
+        const s = document.createElement('script');
+        s.src = 'https://' + 'unpkg.' + 'com/html5-qrcode@2.3.8/html5-qrcode.min.js';
+        s.onload = run;
+        s.onerror = () => { status.textContent = 'Нет сети для загрузки модуля сканера.'; btn.style.display = 'flex'; };
+        document.head.appendChild(s);
+      }
+    }
+
+    function stopQrScanner() {
+      if (qrScannerInstance) { try { qrScannerInstance.stop(); } catch (e) {} qrScannerInstance = null; }
+    }
+
+    function stopVictoryAudio() {
+      const a = document.getElementById('victory-audio');
+      if (a) { a.pause(); a.currentTime = 0; }
+    }
+
+    function closeModal(id) {
+      if (id === 'modal-scanner') stopQrScanner();
+      if (id === 'modal-victory') stopVictoryAudio();
+      document.getElementById(id).classList.remove('open');
+    }
+    function closeOnBg(e, id) { if (e.target.id === id) closeModal(id); }
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        stopQrScanner();
+        stopVictoryAudio();
+        document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open'));
+        document.getElementById('burger-btn').classList.remove('open');
+        document.getElementById('main-nav').classList.remove('open');
+        document.getElementById('city-dropdown').classList.remove('open');
+      }
+    });
+  </script>
+
+</body>
+</html>
+
