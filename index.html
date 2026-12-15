@@ -1145,35 +1145,43 @@ setTimeout(() => { const t = document.getElementById(anchorId); if (t) t.scrollI
 
     function openPhotoCheckin(idx) {
       activeCheckinIdx = parseInt(idx, 10);
+      lastFramedUrl = null;
       const isAlreadyOpen = openedSectors.includes(activeCheckinIdx);
       document.getElementById('photo-step-1').style.display = isAlreadyOpen ? 'none' : 'block';
       document.getElementById('photo-step-2').style.display = 'none';
       document.getElementById('photo-step-3').style.display = isAlreadyOpen ? 'block' : 'none';
-      document.getElementById('camera-file-input').value = '';
+      const oldInput = document.getElementById('camera-file-input');
+      const freshInput = oldInput.cloneNode(true);
+      freshInput.value = '';
+      oldInput.parentNode.replaceChild(freshInput, oldInput);
       document.getElementById('geo-status-badge').textContent = '';
       openModal('modal-photo');
     }
 
-    function shareFramedPhoto() {
+    async function shareFramedPhoto() {
+      if (!lastFramedUrl) return;
       const siteUrl = 'https://privetgorod.ru/';
-      const c = document.getElementById('framed-photo-canvas');
       const uniqueName = `omsk-spot-${activeCheckinIdx}-${Date.now()}.jpg`;
-      c.toBlob(async (blob) => {
-        if (!blob) return saveFramedPhoto();
-        const file = new File([blob], uniqueName, { type: 'image/jpeg' });
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          try {
-            await navigator.share({
-              files: [file],
-              title: 'Привет из Омска!',
-              text: siteUrl
-            });
-          } catch (e) {}
-        } else {
-          saveFramedPhoto();
-          alert('Открытка сохранена в загрузки — теперь её можно отправить в любой мессенджер или соцсеть!');
-        }
-      }, 'image/jpeg', 0.95);
+
+      // Конвертируем свежий слепок lastFramedUrl напрямую в байты (без canvas.toBlob)
+      const parts = lastFramedUrl.split(',');
+      const raw = atob(parts[1]);
+      const bytes = new Uint8Array(raw.length);
+      for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+      const file = new File([bytes], uniqueName, { type: 'image/jpeg' });
+
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({
+            files: [file],
+            title: 'Привет из Омска!',
+            text: siteUrl
+          });
+        } catch (e) {}
+      } else {
+        saveFramedPhoto();
+        alert('Открытка сохранена в загрузки — теперь её можно отправить в любой мессенджер или соцсеть!');
+      }
     }
 
     function drawDecorQrBadge(ctx, qx, qy, qsz, onReady) {
