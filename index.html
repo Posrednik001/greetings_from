@@ -6,12 +6,15 @@
   <title>Привет из Омска</title>
   <style>
     /* === БЛОК 1: БАЗА И ФОН СТРАНИЦЫ === */
-    @font-face {
-      font-family: 'PostcardFont';
-      src: url('/Civil Manuscript.ttf');
-      font-display: block;
+        @font-face {
+      font-family: 'CustomShrift';
+      src: url('shrift.ttf');
+      font-weight: 100 900;
+      font-style: normal italic;
+      font-display: swap;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
+
     body {
       width: 100%; min-height: 100vh; background-color: #18353d;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -307,7 +310,7 @@
 
   <!-- === БЛОК 4: HTML-РАЗМЕТКА СТРАНИЦЫ И МОДАЛЬНЫХ ОКОН === -->
  <body>
-  <span style="font-family:'PostcardFont'; position:absolute; opacity:0; pointer-events:none;">Привет из Омска!</span>
+  <span style="font-family:'CustomShrift'; position:absolute; opacity:0; pointer-events:none;">Привет из Омска!</span>
 
   <div class="page-bg">
     <header class="top-menu">
@@ -676,7 +679,7 @@
 <article class="place-item" id="place-18" data-lat="54.983636" data-lon="73.373037" data-radius="150">
   <h3 class="place-title"><span class="place-num-circle">18</span><span>Ресторан Сибирская корона</span></h3>
   <div class="place-photo-wrap"><img class="place-photo" src="images/foto-18.jpg" alt="Ресторан Сибирская корона" loading="lazy"></div>
-  <p class="place-desc">Вот мы с вами и добрались до финала. А значит пришло время поставить завершающую точку: сделать фото одного из самых известных и старых ресторанов этого города, войти внутрь чтобы забрать свой памятный сувенир, выпить бокал пива или чашку чая и пойти в <f href="https://yandex.ru/maps/-/CXTKeJoc">планетарий</a> чтобы посмотреть на планеты и звёзды. Сам я там правда никогда не был, но чисто теоретически должно быть интересно!</p>
+  <p class="place-desc">Вот мы с вами и добрались до финала. А значит пришло время поставить завершающую точку: сделать фото одного из самых известных и старых ресторанов этого города, войти внутрь чтобы забрать свой памятный сувенир, выпить бокал пива или чашку чая и пойти в <a href="https://yandex.ru/maps/-/CXTKeJoc">планетарий</a> чтобы посмотреть на планеты и звёзды. Сам я там правда никогда не был, но чисто теоретически должно быть интересно!</p>
   <div class="place-hours">🕒 Ежедневно с 11:00 до 24:00</div>
   <div class="place-actions">
     <a href="https://yandex.ru/maps/-/CXTKQ-I5" target="_blank" rel="noopener" class="sq-btn" title="Открыть на карте"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.5-7-11a7 7 0 1 1 14 0c0 4.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></a>
@@ -1171,32 +1174,30 @@ setTimeout(() => { const t = document.getElementById(anchorId); if (t) t.scrollI
       }, 'image/jpeg', 0.95);
     }
 
-    function drawDecorQrBadge(ctx, W, H, onReady) {
-      const qrLink = 'https://ru.wikipedia.org/wiki/%D0%9E%D0%BC%D1%81%D0%BA';
-      const boxSize = 160, qrSize = 136;
-      const bx = W - 95 - boxSize, by = H - 95 - boxSize;
+    function drawDecorQrBadge(ctx, qx, qy, qsz, onReady) {
+      const qrLink = 'https://privetgorod.ru/';
       const paintBadge = (qrCanvas) => {
-        ctx.save();
-        ctx.shadowColor = 'rgba(0,0,0,0.4)'; ctx.shadowBlur = 12;
-        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.roundRect(bx, by, boxSize, boxSize, 14); ctx.fill();
-        ctx.restore();
-        if (qrCanvas) ctx.drawImage(qrCanvas, bx + 12, by + 12, qrSize, qrSize);
+        if (qrCanvas) ctx.drawImage(qrCanvas, qx, qy, qsz, qsz);
 
-        const cx = bx + boxSize / 2, cy = by + boxSize / 2;
-        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(cx, cy, 22, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = '#18353d'; ctx.lineWidth = 2; ctx.stroke();
+        const cx = qx + qsz / 2, cy = qy + qsz / 2;
         ctx.save();
-        ctx.translate(cx - 12, cy - 12);
-        ctx.strokeStyle = '#18353d'; ctx.fillStyle = '#18353d'; ctx.lineWidth = 2.2;
-        ctx.stroke(new Path2D('M12 21s-7-6.5-7-11a7 7 0 1 1 14 0c0 4.5-7 11-7 11z'));
-        ctx.beginPath(); ctx.arc(12, 10, 2.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(cx, cy, qsz * 0.16, 0, Math.PI * 2);
+        ctx.fill();
+
+        const s = qsz * 0.011;
+        ctx.translate(cx - 12 * s, cy - 12 * s);
+        ctx.scale(s, s);
+        ctx.fillStyle = '#18353d';
+        ctx.fill(new Path2D('M12 2C7.58 2 4 5.58 4 10c0 5.25 8 12 8 12s8-6.75 8-12c0-4.42-3.58-8-8-8zm0 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6z'));
         ctx.restore();
         onReady();
       };
 
       const buildQr = () => {
         const tmp = document.createElement('div');
-        new QRCode(tmp, { text: qrLink, width: qrSize, height: qrSize, colorDark: '#18353d', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.H });
+        new QRCode(tmp, { text: qrLink, width: qsz, height: qsz, colorDark: '#18353d', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.H });
         setTimeout(() => paintBadge(tmp.querySelector('canvas')), 30);
       };
 
@@ -1222,27 +1223,60 @@ setTimeout(() => { const t = document.getElementById(anchorId); if (t) t.scrollI
           const img = new Image();
           img.onload = async () => {
             try { await document.fonts.ready; } catch (err) {}
+            const POLAROID_CFG = {
+              pad: 48,
+              t1: { x: 344, y: 1016, size: 79, ang: 0, font: "'CustomShrift', sans-serif" },
+              t2: { x: 458, y: 1100, size: 107, ang: 0, font: "'CustomShrift', sans-serif" },
+              qr: { x: 58, y: 904, size: 250 }
+            };
             const W = 900, H = 1200;
+            const pad = POLAROID_CFG.pad;
+            const photoSize = W - pad * 2;
             const c = document.getElementById('framed-photo-canvas');
             c.width = W; c.height = H;
             const ctx = c.getContext('2d');
 
-            const scale = Math.max(W / img.width, H / img.height) * 1.02;
-            const drawW = img.width * scale, drawH = img.height * scale;
-            ctx.drawImage(img, (W - drawW) / 2, (H - drawH) / 2, drawW, drawH);
-
-            ctx.save();
-            ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = 10;
-            ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 5; ctx.strokeRect(26, 26, W - 52, H - 52);
-            ctx.lineWidth = 2; ctx.strokeRect(38, 38, W - 76, H - 76);
-
-            ctx.translate(80, 300); ctx.rotate(-23 * Math.PI / 180);
+            // 1. Белый фон Polaroid
             ctx.fillStyle = '#ffffff';
-            ctx.font = "74px 'PostcardFont', Georgia, serif";
-            ctx.fillText('Привет из Омска!', 0, 0);
+            ctx.fillRect(0, 0, W, H);
+
+            // 2. Квадратное фото по центру
+            const scale = Math.max(photoSize / img.width, photoSize / img.height);
+            const drawW = img.width * scale, drawH = img.height * scale;
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(pad, pad, photoSize, photoSize);
+            ctx.clip();
+            ctx.drawImage(img, pad + (photoSize - drawW) / 2, pad + (photoSize - drawH) / 2, drawW, drawH);
             ctx.restore();
 
-            drawDecorQrBadge(ctx, W, H, () => {
+            ctx.strokeStyle = 'rgba(24, 53, 61, 0.14)';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(pad, pad, photoSize, photoSize);
+
+            // 3. Строка «Привет из»
+            ctx.save();
+            ctx.translate(POLAROID_CFG.t1.x, POLAROID_CFG.t1.y);
+            ctx.rotate(POLAROID_CFG.t1.ang * Math.PI / 180);
+            ctx.fillStyle = '#18353d';
+            ctx.textAlign = 'left';
+            ctx.font = `${POLAROID_CFG.t1.size}px ${POLAROID_CFG.t1.font}`;
+            ctx.fillText('Привет из', 0, 0);
+            ctx.restore();
+
+            // 4. Строка «ОМСКА!»
+            ctx.save();
+            ctx.translate(POLAROID_CFG.t2.x, POLAROID_CFG.t2.y);
+            ctx.rotate(POLAROID_CFG.t2.ang * Math.PI / 180);
+            ctx.fillStyle = '#18353d';
+            ctx.textAlign = 'left';
+            ctx.font = `${POLAROID_CFG.t2.size}px ${POLAROID_CFG.t2.font}`;
+            ctx.fillText('ОМСКА!', 0, 0);
+            ctx.restore();
+
+            // 5. QR-код с балуном по вашим координатам
+            drawDecorQrBadge(ctx, POLAROID_CFG.qr.x, POLAROID_CFG.qr.y, POLAROID_CFG.qr.size, () => {
+
               lastFramedUrl = c.toDataURL('image/jpeg', 0.95);
               document.getElementById('photo-step-1').style.display = 'none';
               document.getElementById('photo-step-3').style.display = 'none';
@@ -1255,6 +1289,11 @@ setTimeout(() => { const t = document.getElementById(anchorId); if (t) t.scrollI
         };
         reader.readAsDataURL(file);
       };
+
+      if (isDemoMode) {
+        finishRender('🧪 Демо-режим: GPS пропущен');
+        return;
+      }
 
       const cardEl = document.getElementById(`place-${activeCheckinIdx}`);
       const rule = CHECKIN_RULES[activeCheckinIdx] || {};
@@ -1406,6 +1445,17 @@ setTimeout(() => { const t = document.getElementById(anchorId); if (t) t.scrollI
         document.getElementById('main-nav').classList.remove('open');
         document.getElementById('city-dropdown').classList.remove('open');
       }
+    });
+
+    // Фоновая предзагрузка всех фото локаций после открытия главной страницы
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        document.querySelectorAll('.place-photo').forEach(img => {
+          img.removeAttribute('loading');
+          const pre = new Image();
+          pre.src = img.getAttribute('src');
+        });
+      }, 400);
     });
   </script>
 
