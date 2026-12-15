@@ -1,4 +1,4 @@
-const CACHE_NAME = 'privet-omsk-v4';
+const CACHE_NAME = 'privet-omsk-v5';
 const CORE_ASSETS = [
   '/',
   '/index.html',
