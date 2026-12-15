@@ -906,12 +906,6 @@
       document.getElementById('player-id-title').textContent = pid;
       document.getElementById('qr-digits').textContent = pid;
       renderQRCode(pid);
-
-      fetch(API_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action: 'register', playerId: pid })
-      }).catch(() => {});
     }
 
     function getPlayerStatus(count) {
@@ -1107,7 +1101,7 @@
         });
         const data = await res.json();
         if (data.status === 'ok') {
-          out.innerHTML = `<div style="padding:10px;background:#dcfce7;border-radius:8px;color:#166534;"><b>✓ Статус подтверждён (${data.playerId}).</b><br>Игроком открыто <b>${data.count} из 18</b> возможных локаций (${data.statusText}).</div>`;
+          out.innerHTML = `<div style="padding:10px;background:#dcfce7;border-radius:8px;color:#166534;"><b>✓ Статус ${data.playerId}</b><br>Открыто <b>${data.count} из 18</b> возможных локаций (${data.statusText}).</div>`;
         } else {
           out.innerHTML = `<span style="color:#dc2626;">❌ ${data.message}</span>`;
         }
