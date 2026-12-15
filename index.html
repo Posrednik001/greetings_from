@@ -1155,11 +1155,12 @@ setTimeout(() => { const t = document.getElementById(anchorId); if (t) t.scrollI
     }
 
     function shareFramedPhoto() {
-      const siteUrl = 'https://' + 'privetgorod.' + 'ru/';
+      const siteUrl = 'https://privetgorod.ru/';
       const c = document.getElementById('framed-photo-canvas');
+      const uniqueName = `omsk-spot-${activeCheckinIdx}-${Date.now()}.jpg`;
       c.toBlob(async (blob) => {
         if (!blob) return saveFramedPhoto();
-        const file = new File([blob], `omsk-spot-${activeCheckinIdx}.jpg`, { type: 'image/jpeg' });
+        const file = new File([blob], uniqueName, { type: 'image/jpeg' });
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
           try {
             await navigator.share({
@@ -1336,10 +1337,11 @@ setTimeout(() => { const t = document.getElementById(anchorId); if (t) t.scrollI
     function saveFramedPhoto() {
       if (!lastFramedUrl) return;
       const a = document.createElement('a');
-      a.href = lastFramedUrl; a.download = `omsk-spot-${activeCheckinIdx}.jpg`; a.click();
+      a.href = lastFramedUrl; a.download = `omsk-spot-${activeCheckinIdx}-${Date.now()}.jpg`; a.click();
       document.getElementById('photo-step-2').style.display = 'none';
       document.getElementById('photo-step-3').style.display = 'block';
     }
+
     function openQrCheckin(idx) {
       activeCheckinIdx = parseInt(idx, 10);
       const titleEl = document.querySelector(`#place-${activeCheckinIdx} .place-title span:last-child`);
