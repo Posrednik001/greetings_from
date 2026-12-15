@@ -831,10 +831,16 @@
         <h2 style="padding-right:0;">Спасибо!</h2>
         <p style="margin-top:8px; font-size:14.5px; color:#334155;">Все 18 локаций пройдены.<br> Вы получили статус<br> <b>«Легенда города»</b>!</p>
         <img id="victory-img" src="images/final.jpg" alt="Поздравление с победой" style="width:100%; border-radius:12px; margin-top:14px; display:block; box-shadow:0 8px 24px rgba(0,0,0,0.18);">
-        <a href="images/final.jpg" download="Privet-iz-Omska-Pobeda.jpg" class="action-btn" style="width:100%; justify-content:center; margin-top:16px; padding:12px 18px; font-size:15px;">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          <span>Скачать поздравление</span>
-        </a>
+                <div style="display:flex; gap:10px; margin-top:16px; flex-wrap:wrap;">
+          <a href="images/final.jpg" download="Privet-iz-Omska-Pobeda.jpg" class="action-btn" style="flex:1; min-width:160px; justify-content:center; padding:11px 14px;">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Скачать открытку</span>
+          </a>
+          <button type="button" class="action-btn" onclick="shareVictoryCard()" style="flex:1; min-width:160px; justify-content:center; padding:11px 14px;">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+            <span>Показать друзьям</span>
+          </button>
+        </div>
         <audio id="victory-audio" src="final.mp3" preload="auto"></audio>
       </div>
     </div>
@@ -1149,6 +1155,7 @@ setTimeout(() => { const t = document.getElementById(anchorId); if (t) t.scrollI
     }
 
     function shareFramedPhoto() {
+      const siteUrl = 'https://' + 'privetgorod.' + 'ru/';
       const c = document.getElementById('framed-photo-canvas');
       c.toBlob(async (blob) => {
         if (!blob) return saveFramedPhoto();
@@ -1158,7 +1165,7 @@ setTimeout(() => { const t = document.getElementById(anchorId); if (t) t.scrollI
             await navigator.share({
               files: [file],
               title: 'Привет из Омска!',
-              text: 'Привет из Омска!'
+              text: siteUrl
             });
           } catch (e) {}
         } else {
@@ -1417,6 +1424,28 @@ setTimeout(() => { const t = document.getElementById(anchorId); if (t) t.scrollI
 
     function stopQrScanner() {
       if (qrScannerInstance) { try { qrScannerInstance.stop(); } catch (e) {} qrScannerInstance = null; }
+    }
+
+    async function shareVictoryCard() {
+      const siteUrl = 'https://' + 'privetgorod.' + 'ru/';
+      const shareText = 'Я прошёл весь маршрут и открыл все 18 локаций в квесте «Привет из Омска»! Попробуй и ты: ' + siteUrl;
+      try {
+        const res = await fetch('images/final.jpg');
+        const blob = await res.blob();
+        const file = new File([blob], 'Privet-iz-Omska-Pobeda.jpg', { type: 'image/jpeg' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            files: [file],
+            title: 'Привет из Омска!',
+            text: shareText
+          });
+          return;
+        }
+      } catch (e) {}
+      const a = document.createElement('a');
+      a.href = 'images/final.jpg';
+      a.download = 'Privet-iz-Omska-Pobeda.jpg';
+      a.click();
     }
 
     function stopVictoryAudio() {
