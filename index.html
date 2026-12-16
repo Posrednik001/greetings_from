@@ -1288,6 +1288,7 @@
     }
 
     let verifiedStaffPin = '';
+    let verifiedPartnerId = 0;
     let staffQrInstance = null;
 
     function uploadKeyFile(e) {
@@ -1336,6 +1337,7 @@
         const data = await res.json();
         if (data.status === 'ok') {
           verifiedStaffPin = pin;
+          verifiedPartnerId = Number(data.partnerId) || 0;
           closeModal('modal-staff-pin');
           document.getElementById('staff-panel').classList.add('open');
         } else {
@@ -1424,6 +1426,7 @@
     function lockStaffAccess() {
       stopStaffQrScan();
       verifiedStaffPin = '';
+      verifiedPartnerId = 0;
       const panel = document.getElementById('staff-panel');
       if (panel) panel.classList.remove('open');
       const res = document.getElementById('staff-check-result');
@@ -1444,7 +1447,40 @@
         });
         const data = await res.json();
         if (data.status === 'ok') {
-          out.innerHTML = `<div style="padding:10px;background:#dcfce7;border-radius:8px;color:#166534;"><b>✓ Статус ${data.playerId}</b><br>Открыто <b>${data.count} из 18</b> возможных локаций (${data.statusText}).</div>`;
+          const openedNums = Array.isArray(data.opened) ? data.opened.map(Number) : [];
+          const pId = Number(data.partnerId) || verifiedPartnerId || 0;
+          let partnerSpots = [];
+          if (pId > 0) {
+            const pBox = document.querySelector(`#partner-${pId} .partner-offer-box[data-spots]`);
+            if (pBox) partnerSpots = pBox.dataset.spots.split(',').map(s => Number(s.trim())).filter(Boolean);
+          }
+
+          // Сортируем: сначала закреплённые за этим партнёром, затем остальные по порядку
+          const priority = openedNums.filter(n => partnerSpots.includes(n)).sort((a, b) => a - b);
+          const others = openedNums.filter(n => !partnerSpots.includes(n)).sort((a, b) => a - b);
+          const sorted = [...priority, ...others];
+
+          let listHtml = '';
+          if (sorted.length > 0) {
+            const items = sorted.map(n => {
+              const tEl = document.querySelector(`#place-${n} .place-title span:last-child`);
+              const name = tEl ? tEl.textContent : `Локация №${n}`;
+              const isOwn = partnerSpots.includes(n);
+              return `<li style="margin-bottom:3px;${isOwn ? 'font-weight:700;' : ''}">${name}</li>`;
+            }).join('');
+            listHtml = `<ol style="margin:8px 0 0 18px;padding:0;line-height:1.45;">${items}</ol>`;
+          }
+          const warnHtml = (pId > 0 && priority.length === 0)
+            ? `<div style="margin-top:6px;color:#b91c1c;font-weight:700;">⚠️ Локации этого заведения ещё не открыты</div>`
+            : '';
+
+          out.innerHTML = `<div style="padding:12px 14px;background:#dcfce7;border-radius:10px;color:#166534;text-align:left;">
+            <div style="font-size:16px;font-weight:800;margin-bottom:4px;">✓ ${data.playerId}</div>
+            <div>Статус: ${data.statusText}</div>
+            <div>Открыто ${data.count} из 18 локаций</div>
+            ${warnHtml}
+            ${listHtml}
+          </div>`;
         } else {
           out.innerHTML = `<span style="color:#dc2626;">❌ ${data.message}</span>`;
         }
