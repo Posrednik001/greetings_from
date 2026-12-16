@@ -1459,28 +1459,25 @@
           const priority = openedNums.filter(n => partnerSpots.includes(n)).sort((a, b) => a - b);
           const others = openedNums.filter(n => !partnerSpots.includes(n)).sort((a, b) => a - b);
           const sorted = [...priority, ...others];
-
           let listHtml = '';
           if (sorted.length > 0) {
             const items = sorted.map(n => {
               const tEl = document.querySelector(`#place-${n} .place-title span:last-child`);
               const name = tEl ? tEl.textContent : `Локация №${n}`;
               const isOwn = partnerSpots.includes(n);
-              return `<li style="margin-bottom:3px;${isOwn ? 'font-weight:700;' : ''}">${name}</li>`;
+              return `<div style="margin-bottom:4px;${isOwn ? 'font-weight:700;color:#18353d;' : 'color:#334155;'}">${n}. ${name}</div>`;
             }).join('');
-            listHtml = `<ol style="margin:8px 0 0 18px;padding:0;line-height:1.45;">${items}</ol>`;
+            listHtml = `<div style="margin-top:10px;line-height:1.45;">${items}</div>`;
           }
           const warnHtml = (pId > 0 && priority.length === 0)
-            ? `<div style="margin-top:6px;color:#b91c1c;font-weight:700;">⚠️ Локации этого заведения ещё не открыты</div>`
+            ? `<div style="margin-top:10px;color:#b91c1c;font-weight:700;">⚠️ Локации этого заведения ещё не открыты</div>`
             : '';
 
           out.innerHTML = `<div style="padding:12px 14px;background:#dcfce7;border-radius:10px;color:#166534;text-align:left;">
             <div style="font-size:16px;font-weight:800;margin-bottom:4px;">✓ ${data.playerId}</div>
             <div>Статус: ${data.statusText}</div>
             <div>Открыто ${data.count} из 18 локаций</div>
-            ${warnHtml}
-            ${listHtml}
-          </div>`;
+          </div>${warnHtml}${listHtml}`;
         } else {
           out.innerHTML = `<span style="color:#dc2626;">❌ ${data.message}</span>`;
         }
