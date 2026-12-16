@@ -1224,22 +1224,30 @@
       return m ? m[1] : '0';
     }
 
-    function buildOfferListHtml(rawOffer, earnedCount, claimedNums = []) {
+    function buildOfferListHtml(rawOffer, spotNums, claimedCodes = []) {
       const tiers = (rawOffer || 'Разовая скидка по предъявлению вашего ID.')
         .split('|')
         .map(s => s.trim())
         .filter(Boolean);
-      const unlockedTiers = tiers.slice(0, Math.max(1, earnedCount));
-      const allLines = ['Коллекционная карточка', ...unlockedTiers];
-      const claimedSet = new Set(claimedNums.map(Number));
+      const unlockedTiers = tiers.slice(0, Math.max(1, spotNums.length));
+      const claimedSet = new Set(claimedCodes.map(String));
 
-      const rows = allLines.map((txt, idx) => {
+      const cardLines = spotNums.map(s => {
+        const tEl = document.querySelector(`#place-${s} .place-title span:last-child`);
+        const spotName = tEl ? tEl.textContent : `Локация №${s}`;
+        const label = spotNums.length > 1 ? `Коллекционная карточка (№${s} — ${spotName})` : 'Коллекционная карточка';
+        return { code: `card-${s}`, text: label };
+      });
+      const tierLines = unlockedTiers.map((txt, idx) => ({ code: `tier-${idx + 1}`, text: txt }));
+      const allLines = [...cardLines, ...tierLines];
+
+      const rows = allLines.map((item, idx) => {
         const itemNum = idx + 1;
-        const isClaimed = claimedSet.has(itemNum);
+        const isClaimed = claimedSet.has(item.code);
         const marker = isClaimed
           ? `<span style="display:inline-block;width:22px;flex-shrink:0;color:#15803d;font-weight:800;">✓</span>`
           : `<span style="display:inline-block;width:22px;flex-shrink:0;font-weight:600;color:#18353d;">${itemNum}.</span>`;
-        return `<div style="display:flex;align-items:flex-start;margin-bottom:4px;color:${isClaimed ? '#15803d' : '#334155'};">${marker}<span>${txt}</span></div>`;
+        return `<div style="display:flex;align-items:flex-start;margin-bottom:4px;color:${isClaimed ? '#15803d' : '#334155'};">${marker}<span>${item.text}</span></div>`;
       }).join('');
 
       return `<div style="margin:0 0 16px 0;">${rows}</div>`;
@@ -1262,7 +1270,7 @@
           const claimed = claimedGiftsMap[pId] || [];
           box.innerHTML = `
             <div class="partner-offer-title">${GIFT_SVG}<span>Бонусы за открытие локации №${spotNum}</span></div>
-            ${buildOfferListHtml(box.dataset.offer, 1, claimed)}
+            ${buildOfferListHtml(box.dataset.offer, [Number(spotNum)], claimed)}
             <div class="partner-offer-btn-wrap">
               <button type="button" class="action-btn" onclick="showAllMyGifts()">Все мои подарки</button>
             </div>
@@ -1290,7 +1298,7 @@
       partnerCards.forEach(card => {
         const box = card.querySelector('.partner-offer-box[data-spots]');
         const spots = box ? box.dataset.spots.split(',').map(s => s.trim()) : [];
-        const earnedSpots = spots.filter(s => openedSet.has(s));
+        const earnedSpots = spots.filter(s => openedSet.has(s)).map(Number).sort((a, b) => a - b);
 
         if (box && earnedSpots.length > 0) {
           card.style.display = '';
@@ -1300,7 +1308,7 @@
           const titlePrefix = earnedSpots.length > 1 ? 'Бонусы за открытие локаций' : 'Бонусы за открытие локации';
           box.innerHTML = `
             <div class="partner-offer-title">${GIFT_SVG}<span>${titlePrefix} ${spotsLabel}</span></div>
-            ${buildOfferListHtml(box.dataset.offer, earnedSpots.length, claimed)}
+            ${buildOfferListHtml(box.dataset.offer, earnedSpots, claimed)}
           `;
           box.classList.add('open');
         } else {
@@ -1467,24 +1475,31 @@
 
     let lastCheckedGuest = null;
 
-    function getPartnerEarnedItems(partnerId, earnedCount) {
+    function getPartnerEarnedItems(partnerId, earnedSpots) {
       const pBox = document.querySelector(`#partner-${partnerId} .partner-offer-box[data-spots]`);
       const rawOffer = pBox ? (pBox.dataset.offer || 'Разовая скидка по предъявлению вашего ID.') : '';
       const tiers = rawOffer.split('|').map(s => s.trim()).filter(Boolean);
-      const unlockedTiers = tiers.slice(0, Math.max(1, earnedCount));
-      return ['Коллекционная карточка', ...unlockedTiers].map((text, idx) => ({ num: idx + 1, text }));
+      const unlockedTiers = tiers.slice(0, Math.max(1, earnedSpots.length));
+
+      const cardItems = earnedSpots.map(s => {
+        const tEl = document.querySelector(`#place-${s} .place-title span:last-child`);
+        const spotName = tEl ? tEl.textContent : `Локация №${s}`;
+        return { code: `card-${s}`, text: `Коллекционная карточка (№${s} — ${spotName})` };
+      });
+      const tierItems = unlockedTiers.map((txt, idx) => ({ code: `tier-${idx + 1}`, text: txt }));
+      return [...cardItems, ...tierItems].map((it, idx) => ({ ...it, num: idx + 1 }));
     }
 
     function renderStaffGiftChecklist() {
       const box = document.getElementById('staff-gift-checklist');
       if (!box || !lastCheckedGuest) return;
-      const { partnerId, earnedCount, claimed } = lastCheckedGuest;
-      const allItems = getPartnerEarnedItems(partnerId, earnedCount);
-      const claimedSet = new Set(claimed.map(Number));
-      const hasNew = allItems.some(it => !claimedSet.has(it.num));
+      const { partnerId, earnedSpots, claimed } = lastCheckedGuest;
+      const allItems = getPartnerEarnedItems(partnerId, earnedSpots);
+      const claimedSet = new Set(claimed.map(String));
+      const hasNew = allItems.some(it => !claimedSet.has(it.code));
 
       const rowsHtml = allItems.map(it => {
-        const isDone = claimedSet.has(it.num);
+        const isDone = claimedSet.has(it.code);
         if (isDone) {
           return `<div style="display:flex;align-items:flex-start;gap:8px;margin-bottom:8px;color:#15803d;">
             <span style="font-weight:800;">✓</span>
@@ -1492,7 +1507,7 @@
           </div>`;
         }
         return `<label style="display:flex;align-items:flex-start;gap:8px;margin-bottom:8px;cursor:pointer;color:#18353d;">
-          <input type="checkbox" class="staff-gift-cb" value="${it.num}" checked style="width:17px;height:17px;margin-top:2px;accent-color:#18353d;flex-shrink:0;">
+          <input type="checkbox" class="staff-gift-cb" value="${it.code}" checked style="width:17px;height:17px;margin-top:2px;accent-color:#18353d;flex-shrink:0;">
           <span><b>${it.num}.</b> ${it.text}</span>
         </label>`;
       }).join('');
@@ -1511,7 +1526,8 @@
 
     async function confirmStaffGiftClaim() {
       if (!lastCheckedGuest) return;
-      const checked = [...document.querySelectorAll('.staff-gift-cb:checked')].map(cb => Number(cb.value));
+      const checked = [...document.querySelectorAll('.staff-gift-cb:checked')].map(cb => cb.value);
+
       if (checked.length === 0) { alert('Отметьте хотя бы один пункт для выдачи.'); return; }
       const btn = document.getElementById('btn-confirm-gift');
       if (btn) { btn.disabled = true; btn.textContent = '⏳ Сохранение...'; }
@@ -1551,7 +1567,7 @@
         if (data.status === 'ok') {
           const openedNums = Array.isArray(data.opened) ? data.opened.map(Number).filter(Boolean) : [];
           const pId = (data.partnerId !== undefined) ? Number(data.partnerId) : verifiedPartnerId;
-          const claimed = Array.isArray(data.claimed) ? data.claimed.map(Number) : [];
+          const claimed = Array.isArray(data.claimed) ? data.claimed.map(String) : [];
           let partnerSpots = [];
           if (pId > 0) {
             const pBox = document.querySelector(`#partner-${pId} .partner-offer-box[data-spots]`);
@@ -1563,7 +1579,7 @@
           const sorted = [...priority, ...others];
 
           lastCheckedGuest = (pId > 0 && priority.length > 0)
-            ? { playerId: data.playerId, partnerId: pId, earnedCount: priority.length, claimed }
+            ? { playerId: data.playerId, partnerId: pId, earnedSpots: priority, claimed }
             : null;
 
           let listHtml = '';
