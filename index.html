@@ -1433,6 +1433,76 @@
       if (res) res.innerHTML = '';
     }
 
+    let lastCheckedGuest = null;
+
+    function getPartnerEarnedItems(partnerId, earnedCount) {
+      const pBox = document.querySelector(`#partner-${partnerId} .partner-offer-box[data-spots]`);
+      const rawOffer = pBox ? (pBox.dataset.offer || 'Разовая скидка по предъявлению вашего ID.') : '';
+      const tiers = rawOffer.split('|').map(s => s.trim()).filter(Boolean);
+      const unlockedTiers = tiers.slice(0, Math.max(1, earnedCount));
+      return ['Коллекционная карточка', ...unlockedTiers].map((text, idx) => ({ num: idx + 1, text }));
+    }
+
+    function renderStaffGiftChecklist() {
+      const box = document.getElementById('staff-gift-checklist');
+      if (!box || !lastCheckedGuest) return;
+      const { partnerId, earnedCount, claimed } = lastCheckedGuest;
+      const allItems = getPartnerEarnedItems(partnerId, earnedCount);
+      const claimedSet = new Set(claimed.map(Number));
+      const hasNew = allItems.some(it => !claimedSet.has(it.num));
+
+      const rowsHtml = allItems.map(it => {
+        const isDone = claimedSet.has(it.num);
+        if (isDone) {
+          return `<div style="display:flex;align-items:flex-start;gap:8px;margin-bottom:8px;color:#15803d;">
+            <span style="font-weight:800;">✓</span>
+            <span><b>${it.num}. ${it.text}</b> <span style="font-size:12.5px;">(выдано)</span></span>
+          </div>`;
+        }
+        return `<label style="display:flex;align-items:flex-start;gap:8px;margin-bottom:8px;cursor:pointer;color:#18353d;">
+          <input type="checkbox" class="staff-gift-cb" value="${it.num}" checked style="width:17px;height:17px;margin-top:2px;accent-color:#18353d;flex-shrink:0;">
+          <span><b>${it.num}.</b> ${it.text}</span>
+        </label>`;
+      }).join('');
+
+      const actionBtn = hasNew
+        ? `<button type="button" class="action-btn" id="btn-confirm-gift" style="width:100%;justify-content:center;margin-top:8px;" onclick="confirmStaffGiftClaim()">Подтвердить выдачу</button>`
+        : `<div style="margin-top:6px;font-size:13.5px;font-weight:700;color:#15803d;">✓ Все доступные бонусы уже выданы</div>`;
+
+      box.innerHTML = `<div style="margin-top:12px;padding:12px 14px;background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:10px;text-align:left;">
+        <div style="font-weight:700;color:#18353d;margin-bottom:8px;">Доступные бонусы заведения:</div>
+        ${rowsHtml}
+        ${actionBtn}
+      </div>`;
+      box.style.display = 'block';
+    }
+
+    async function confirmStaffGiftClaim() {
+      if (!lastCheckedGuest) return;
+      const checked = [...document.querySelectorAll('.staff-gift-cb:checked')].map(cb => Number(cb.value));
+      if (checked.length === 0) { alert('Отметьте хотя бы один пункт для выдачи.'); return; }
+      const btn = document.getElementById('btn-confirm-gift');
+      if (btn) { btn.disabled = true; btn.textContent = '⏳ Сохранение...'; }
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'claim_gift', pin: verifiedStaffPin, playerId: lastCheckedGuest.playerId, items: checked })
+        });
+        const data = await res.json();
+        if (data.status === 'ok') {
+          lastCheckedGuest.claimed = Array.isArray(data.claimed) ? data.claimed : [...new Set([...lastCheckedGuest.claimed, ...checked])];
+          renderStaffGiftChecklist();
+        } else {
+          alert(data.message || 'Ошибка сохранения');
+          if (btn) { btn.disabled = false; btn.textContent = 'Подтвердить выдачу'; }
+        }
+      } catch (e) {
+        alert('Ошибка связи с таблицей');
+        if (btn) { btn.disabled = false; btn.textContent = 'Подтвердить выдачу'; }
+      }
+    }
+
     async function checkGuestStaff() {
       let gid = document.getElementById('staff-id-input').value.trim().toUpperCase();
       if (gid && !gid.startsWith('ID-')) gid = 'ID-' + gid;
@@ -1447,18 +1517,23 @@
         });
         const data = await res.json();
         if (data.status === 'ok') {
-          const openedNums = Array.isArray(data.opened) ? data.opened.map(Number) : [];
-          const pId = Number(data.partnerId) || verifiedPartnerId || 0;
+          const openedNums = Array.isArray(data.opened) ? data.opened.map(Number).filter(Boolean) : [];
+          const pId = (data.partnerId !== undefined) ? Number(data.partnerId) : verifiedPartnerId;
+          const claimed = Array.isArray(data.claimed) ? data.claimed.map(Number) : [];
           let partnerSpots = [];
           if (pId > 0) {
             const pBox = document.querySelector(`#partner-${pId} .partner-offer-box[data-spots]`);
             if (pBox) partnerSpots = pBox.dataset.spots.split(',').map(s => Number(s.trim())).filter(Boolean);
           }
 
-          // Сортируем: сначала закреплённые за этим партнёром, затем остальные по порядку
           const priority = openedNums.filter(n => partnerSpots.includes(n)).sort((a, b) => a - b);
           const others = openedNums.filter(n => !partnerSpots.includes(n)).sort((a, b) => a - b);
           const sorted = [...priority, ...others];
+
+          lastCheckedGuest = (pId > 0 && priority.length > 0)
+            ? { playerId: data.playerId, partnerId: pId, earnedCount: priority.length, claimed }
+            : null;
+
           let listHtml = '';
           if (sorted.length > 0) {
             const items = sorted.map(n => {
@@ -1469,15 +1544,19 @@
             }).join('');
             listHtml = `<div style="margin-top:10px;line-height:1.45;">${items}</div>`;
           }
+          const giftSvgWhite = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>`;
           const warnHtml = (pId > 0 && priority.length === 0)
             ? `<div style="margin-top:10px;color:#b91c1c;font-weight:700;">⚠️ Локации этого заведения ещё не открыты</div>`
+            : '';
+          const prizeBtnHtml = lastCheckedGuest
+            ? `<button type="button" class="action-btn sq-btn-gift" style="width:100%;justify-content:center;margin-top:10px;" onclick="renderStaffGiftChecklist()">${giftSvgWhite}<span>Выдать приз</span></button><div id="staff-gift-checklist" style="display:none;"></div>`
             : '';
 
           out.innerHTML = `<div style="padding:12px 14px;background:#dcfce7;border-radius:10px;color:#166534;text-align:left;">
             <div style="font-size:16px;font-weight:800;margin-bottom:4px;">✓ ${data.playerId}</div>
             <div>Статус: ${data.statusText}</div>
             <div>Открыто ${data.count} из 18 локаций</div>
-          </div>${warnHtml}${listHtml}`;
+          </div>${warnHtml}${prizeBtnHtml}${listHtml}`;
         } else {
           out.innerHTML = `<span style="color:#dc2626;">❌ ${data.message}</span>`;
         }
