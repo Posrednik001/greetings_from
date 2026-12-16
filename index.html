@@ -1024,14 +1024,23 @@
       syncProgressWithServer(pid);
     }
 
+    let claimedGiftsMap = {};
+    try { claimedGiftsMap = JSON.parse(safeGet('omsk_claimed_gifts', '{}')); } catch (e) { claimedGiftsMap = {}; }
+
     async function syncProgressWithServer(pid) {
       if (!pid || isDemoMode) return;
       try {
         const res = await fetch(`${API_URL}?action=sync&player_id=${encodeURIComponent(pid)}`);
         const data = await res.json();
-        if (data && data.status === 'ok' && Array.isArray(data.opened)) {
-          openedSectors = data.opened;
-          safeSet('omsk_opened_sectors', JSON.stringify(openedSectors));
+        if (data && data.status === 'ok') {
+          if (Array.isArray(data.opened)) {
+            openedSectors = data.opened;
+            safeSet('omsk_opened_sectors', JSON.stringify(openedSectors));
+          }
+          if (data.claimedByPartner && typeof data.claimedByPartner === 'object') {
+            claimedGiftsMap = data.claimedByPartner;
+            safeSet('omsk_claimed_gifts', JSON.stringify(claimedGiftsMap));
+          }
           updateProgressUI();
         }
       } catch (e) {}
@@ -1210,17 +1219,36 @@
       return null;
     }
 
-    function buildOfferListHtml(rawOffer, earnedCount) {
+    function getPartnerIdFromCard(card) {
+      const m = String(card?.id || '').match(/^partner-(\d+)$/);
+      return m ? m[1] : '0';
+    }
+
+    function buildOfferListHtml(rawOffer, earnedCount, claimedNums = []) {
       const tiers = (rawOffer || 'Разовая скидка по предъявлению вашего ID.')
         .split('|')
         .map(s => s.trim())
         .filter(Boolean);
       const unlockedTiers = tiers.slice(0, Math.max(1, earnedCount));
-      const extraItems = unlockedTiers.map(txt => `<li>${txt}</li>`).join('');
-      return `<ol class="partner-offer-list"><li>Коллекционная карточка</li>${extraItems}</ol>`;
+      const allLines = ['Коллекционная карточка', ...unlockedTiers];
+      const claimedSet = new Set(claimedNums.map(Number));
+
+      const rows = allLines.map((txt, idx) => {
+        const itemNum = idx + 1;
+        const isClaimed = claimedSet.has(itemNum);
+        const marker = isClaimed
+          ? `<span style="display:inline-block;width:22px;flex-shrink:0;color:#15803d;font-weight:800;">✓</span>`
+          : `<span style="display:inline-block;width:22px;flex-shrink:0;font-weight:600;color:#18353d;">${itemNum}.</span>`;
+        return `<div style="display:flex;align-items:flex-start;margin-bottom:4px;color:${isClaimed ? '#15803d' : '#334155'};">${marker}<span>${txt}</span></div>`;
+      }).join('');
+
+      return `<div style="margin:0 0 16px 0;">${rows}</div>`;
     }
 
-    function openPartnerGift(spotNum) {
+    async function openPartnerGift(spotNum) {
+      const pid = safeGet('omsk_player_id', '');
+      if (pid && !isDemoMode) await syncProgressWithServer(pid);
+
       const target = String(spotNum);
       const partnerCards = document.querySelectorAll('#modal-partners .place-item');
       let firstMatched = null;
@@ -1230,9 +1258,11 @@
         const spots = box ? box.dataset.spots.split(',').map(s => s.trim()) : [];
         if (box && spots.includes(target)) {
           card.style.display = '';
+          const pId = getPartnerIdFromCard(card);
+          const claimed = claimedGiftsMap[pId] || [];
           box.innerHTML = `
             <div class="partner-offer-title">${GIFT_SVG}<span>Бонусы за открытие локации №${spotNum}</span></div>
-            ${buildOfferListHtml(box.dataset.offer, 1)}
+            ${buildOfferListHtml(box.dataset.offer, 1, claimed)}
             <div class="partner-offer-btn-wrap">
               <button type="button" class="action-btn" onclick="showAllMyGifts()">Все мои подарки</button>
             </div>
@@ -1264,11 +1294,13 @@
 
         if (box && earnedSpots.length > 0) {
           card.style.display = '';
+          const pId = getPartnerIdFromCard(card);
+          const claimed = claimedGiftsMap[pId] || [];
           const spotsLabel = earnedSpots.map(s => `№${s}`).join(', ');
           const titlePrefix = earnedSpots.length > 1 ? 'Бонусы за открытие локаций' : 'Бонусы за открытие локации';
           box.innerHTML = `
             <div class="partner-offer-title">${GIFT_SVG}<span>${titlePrefix} ${spotsLabel}</span></div>
-            ${buildOfferListHtml(box.dataset.offer, earnedSpots.length)}
+            ${buildOfferListHtml(box.dataset.offer, earnedSpots.length, claimed)}
           `;
           box.classList.add('open');
         } else {
