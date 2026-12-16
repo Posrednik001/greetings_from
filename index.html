@@ -273,10 +273,11 @@
 
     /* Блок бонусов по ширине карточки партнёра */
     .partner-offer-box {
-      display: none; margin: 18px 25px 0; padding: 14px 0 16px;
-      border-top: 2px solid #18353d; border-bottom: 2px solid #18353d;
+      display: none; margin: 18px 25px 0; padding: 25px 0 0;
+      border-top: 2px solid #18353d;
       color: #18353d; font-size: 14.5px; line-height: 1.55;
     }
+
     .partner-offer-box.open { display: block; }
     .partner-offer-title {
       font-weight: 700; color: #18353d; margin-bottom: 8px;
@@ -826,20 +827,37 @@
           </div>
 
           <div class="staff-panel" id="staff-panel">
-            <div style="font-weight:700; margin-bottom:6px;">Запрос к серверу</div>
-            <input type="password" class="demo-input" id="staff-pin-input" placeholder="ПИН-код заведения (демо: 1234)">
-            <input type="text" class="demo-input" id="staff-id-input" placeholder="ID гостя (например, ID-123456)">
-            <button type="button" class="action-btn" style="width:100%; justify-content:center;" onclick="checkGuestStaff()">Проверить статус</button>
-            <div id="staff-check-result" style="margin-top:10px; font-size:14px;"></div>
+            <!-- Блок 1: Сканер ID гостя -->
+            <div style="padding-bottom:14px; border-bottom:1px dashed #cbd5e1;">
+              <div style="font-weight:700; margin-bottom:8px; color:#18353d;">1. Отсканировать код</div>
+              <button type="button" class="action-btn" id="btn-staff-scan" style="width:100%; justify-content:center;" onclick="startStaffQrScan()">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
+                <span>Включить сканер</span>
+              </button>
+              <div id="staff-qr-box" style="width:100%; margin-top:10px; border-radius:10px; overflow:hidden; background:#0f172a; display:none;"></div>
+            </div>
 
-            <div style="margin-top:14px; padding-top:12px; border-top:1px dashed #cbd5e1; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
-              <label style="display:inline-flex; align-items:center; gap:8px; font-size:13.5px; font-weight:600; color:#18353d; cursor:pointer;">
-                <input type="checkbox" id="demo-mode-toggle" style="width:16px; height:16px; accent-color:#18353d;" onchange="toggleDemoMode(this.checked)">
-                <span>Демо-режим (чекбоксы)</span>
-              </label>
-              <button type="button" class="tool-btn" style="flex:0 0 auto; padding:7px 12px; font-size:12.5px;" onclick="resetDemoProgress()">🔄 Сбросить прогресс</button>
+            <!-- Блок 2: Ручной запрос к серверу -->
+            <div style="padding:14px 0; border-bottom:1px dashed #cbd5e1;">
+              <div style="font-weight:700; margin-bottom:6px; color:#18353d;">2. Запрос к серверу</div>
+              <input type="text" class="demo-input" id="staff-id-input" placeholder="ID гостя (например, 123456)">
+              <button type="button" class="action-btn" style="width:100%; justify-content:center;" onclick="checkGuestStaff()">Проверить статус</button>
+              <div id="staff-check-result" style="margin-top:10px; font-size:14px;"></div>
+            </div>
+
+            <!-- Блок 3: Демо-режим -->
+            <div style="padding-top:14px;">
+              <div style="font-weight:700; margin-bottom:8px; color:#18353d;">3. Демо-режим</div>
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+                <label style="display:inline-flex; align-items:center; gap:8px; font-size:13.5px; font-weight:600; color:#18353d; cursor:pointer;">
+                  <input type="checkbox" id="demo-mode-toggle" style="width:16px; height:16px; accent-color:#18353d;" onchange="toggleDemoMode(this.checked)">
+                  <span>Включить чекбоксы</span>
+                </label>
+                <button type="button" class="tool-btn" style="flex:0 0 auto; padding:7px 12px; font-size:12.5px;" onclick="resetDemoProgress()">🔄 Сбросить демо</button>
+              </div>
             </div>
           </div>
+
         </div>
 
       </div>
@@ -935,6 +953,20 @@
     </div>
   </div>
 
+  <!-- Модальное окно: Ввод ПИН-кода персонала -->
+  <div class="modal-overlay" id="modal-staff-pin" onclick="closeOnBg(event, 'modal-staff-pin')" style="z-index:120;">
+    <div class="modal-window" style="min-height:auto; max-width:380px; margin-top:60px;">
+      <button class="modal-close" onclick="closeModal('modal-staff-pin')">&times;</button>
+      <div class="modal-header-pad">
+        <h2>Вход для персонала</h2>
+        <p style="margin-top:8px; font-size:14px; color:#475569;">Введите ПИН-код заведения для доступа к проверке гостей и настройкам.</p>
+        <input type="password" inputmode="numeric" class="demo-input" id="staff-pin-modal-input" placeholder="ПИН-код" style="margin-top:12px;" onkeydown="if(event.key==='Enter') submitStaffPin()">
+        <button type="button" class="action-btn" style="width:100%; justify-content:center; margin-top:8px;" onclick="submitStaffPin()">Войти</button>
+        <div id="staff-pin-error" style="margin-top:10px; font-size:13.5px; font-weight:600;"></div>
+      </div>
+    </div>
+  </div>
+
 <script>
 
     /* === БЛОК 6: ЛОГИКА РЕНДЕРА И УПРАВЛЕНИЯ === */
@@ -988,6 +1020,20 @@
       document.getElementById('player-id-title').textContent = pid;
       document.getElementById('qr-digits').textContent = pid;
       renderQRCode(pid);
+      syncProgressWithServer(pid);
+    }
+
+    async function syncProgressWithServer(pid) {
+      if (!pid || isDemoMode) return;
+      try {
+        const res = await fetch(`${API_URL}?action=sync&player_id=${encodeURIComponent(pid)}`);
+        const data = await res.json();
+        if (data && data.status === 'ok' && Array.isArray(data.opened)) {
+          openedSectors = data.opened;
+          safeSet('omsk_opened_sectors', JSON.stringify(openedSectors));
+          updateProgressUI();
+        }
+      } catch (e) {}
     }
 
     function getPlayerStatus(count) {
@@ -1118,13 +1164,29 @@
       }
     }
 
-    function resetDemoProgress() {
+    async function resetDemoProgress() {
+      isDemoMode = false;
+      safeSet('omsk_demo_mode', '0');
       openedSectors = [];
       try {
         localStorage.removeItem('omsk_opened_sectors');
         localStorage.removeItem('omsk_used_receipts');
       } catch (e) {}
       updateProgressUI();
+
+      // Подтягиваем реальные подтверждённые точки обратно из Google Таблицы
+      const pid = safeGet('omsk_player_id', '');
+      if (pid) {
+        try {
+          const res = await fetch(`${API_URL}?action=sync&player_id=${encodeURIComponent(pid)}`);
+          const data = await res.json();
+          if (data && data.status === 'ok' && Array.isArray(data.opened)) {
+            openedSectors = data.opened;
+            safeSet('omsk_opened_sectors', JSON.stringify(openedSectors));
+            updateProgressUI();
+          }
+        } catch (e) {}
+      }
     }
     for (let idx = 1; idx <= 18; idx++) {
       const isOpened = openedSectors.includes(idx);
@@ -1223,20 +1285,106 @@
       a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
       a.download = 'player.key'; a.click();
     }
+
+    let verifiedStaffPin = '';
+    let staffQrInstance = null;
+
     function uploadKeyFile(e) {
       const f = e.target.files[0]; if (!f) return;
       const r = new FileReader();
-      r.onload = (ev) => {
+      r.onload = async (ev) => {
         const d = JSON.parse(ev.target.result);
         if (d.pid) safeSet('omsk_player_id', d.pid);
         if (Array.isArray(d.opened)) { openedSectors = d.opened; safeSet('omsk_opened_sectors', JSON.stringify(openedSectors)); }
-        initPlayerId(); updateProgressUI(); alert('Ключ участника восстановлен!');
+        initPlayerId();
+        updateProgressUI();
+        if (d.pid) await syncProgressWithServer(d.pid);
+        alert('Ключ участника восстановлен и синхронизирован с базой!');
       };
       r.readAsText(f);
     }
-    function toggleStaffPanel() { document.getElementById('staff-panel').classList.toggle('open'); }
+
+    function toggleStaffPanel() {
+      const panel = document.getElementById('staff-panel');
+      if (panel.classList.contains('open')) {
+        stopStaffQrScan();
+        panel.classList.remove('open');
+        return;
+      }
+      if (verifiedStaffPin) {
+        panel.classList.add('open');
+        return;
+      }
+      document.getElementById('staff-pin-modal-input').value = '';
+      document.getElementById('staff-pin-error').textContent = '';
+      openModal('modal-staff-pin');
+      setTimeout(() => document.getElementById('staff-pin-modal-input').focus(), 100);
+    }
+
+    async function submitStaffPin() {
+      const pin = document.getElementById('staff-pin-modal-input').value.trim();
+      const err = document.getElementById('staff-pin-error');
+      if (!pin) { err.style.color = '#dc2626'; err.textContent = 'Введите ПИН-код'; return; }
+      err.style.color = '#18353d'; err.textContent = '⏳ Проверка ПИН-кода...';
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'check_pin', pin: pin })
+        });
+        const data = await res.json();
+        if (data.status === 'ok') {
+          verifiedStaffPin = pin;
+          closeModal('modal-staff-pin');
+          document.getElementById('staff-panel').classList.add('open');
+        } else {
+          err.style.color = '#dc2626';
+          err.textContent = '❌ ' + (data.message || 'Неверный ПИН-код');
+        }
+      } catch (e) {
+        err.style.color = '#dc2626';
+        err.textContent = 'Ошибка связи с сервером';
+      }
+    }
+
+    function startStaffQrScan() {
+      const box = document.getElementById('staff-qr-box');
+      const btn = document.getElementById('btn-staff-scan');
+      const out = document.getElementById('staff-check-result');
+      btn.style.display = 'none';
+      box.style.display = 'block';
+      out.innerHTML = '📡 Наведите камеру на QR-код ID гостя...';
+
+      const run = () => {
+        staffQrInstance = new Html5Qrcode('staff-qr-box');
+        staffQrInstance.start({ facingMode: 'environment' }, { fps: 10, qrbox: 200 }, (decoded) => {
+          stopStaffQrScan();
+          document.getElementById('staff-id-input').value = decoded.trim();
+          checkGuestStaff();
+        }).catch(() => {
+          out.innerHTML = '<span style="color:#dc2626;">Не удалось запустить камеру.</span>';
+          btn.style.display = 'flex';
+        });
+      };
+
+      if (window.Html5Qrcode) { run(); }
+      else {
+        const s = document.createElement('script');
+        s.src = 'https://' + 'unpkg.' + 'com/html5-qrcode@2.3.8/html5-qrcode.min.js';
+        s.onload = run;
+        document.head.appendChild(s);
+      }
+    }
+
+    function stopStaffQrScan() {
+      if (staffQrInstance) { try { staffQrInstance.stop(); } catch (e) {} staffQrInstance = null; }
+      const box = document.getElementById('staff-qr-box');
+      const btn = document.getElementById('btn-staff-scan');
+      if (box) box.style.display = 'none';
+      if (btn) btn.style.display = 'flex';
+    }
+
     async function checkGuestStaff() {
-      const pin = document.getElementById('staff-pin-input').value.trim();
       let gid = document.getElementById('staff-id-input').value.trim().toUpperCase();
       if (gid && !gid.startsWith('ID-')) gid = 'ID-' + gid;
       const out = document.getElementById('staff-check-result');
@@ -1246,7 +1394,7 @@
         const res = await fetch(API_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'verify_staff', pin: pin, playerId: gid })
+          body: JSON.stringify({ action: 'verify_staff', pin: verifiedStaffPin, playerId: gid })
         });
         const data = await res.json();
         if (data.status === 'ok') {
@@ -1614,11 +1762,13 @@ setTimeout(() => { const t = document.getElementById(anchorId); if (t) t.scrollI
       if (id === 'modal-scanner') stopQrScanner();
       if (id === 'modal-victory') stopVictoryAudio();
       document.getElementById(id).classList.remove('open');
+      stopStaffQrScan();
     }
     function closeOnBg(e, id) { if (e.target.id === id) closeModal(id); }
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         stopQrScanner();
+        stopStaffQrScan();
         stopVictoryAudio();
         document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open'));
         document.getElementById('burger-btn').classList.remove('open');
