@@ -227,7 +227,7 @@
       font-size: 13.5px; font-weight: 600; cursor: pointer; text-align: center;
     }
     .tool-btn:hover { background: #eef2f5; }
-    .staff-panel { display: none; margin-top: 14px; padding: 16px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 12px; }
+    .staff-panel { display: none; width: 100%; margin-top: 18px; padding-top: 16px; border-top: 2px solid #18353d; }
     .staff-panel.open { display: block; }
 
     /* Новый дизайн карточек мест */
@@ -828,13 +828,14 @@
 
           <div class="staff-panel" id="staff-panel">
             <!-- Блок 1: Сканер ID гостя -->
-            <div style="padding-bottom:14px; border-bottom:1px dashed #cbd5e1;">
+            <div style="padding-bottom:16px; border-bottom:1.5px dashed #cbd5e1;">
               <div style="font-weight:700; margin-bottom:8px; color:#18353d;">1. Отсканировать код</div>
               <button type="button" class="action-btn" id="btn-staff-scan" style="width:100%; justify-content:center;" onclick="startStaffQrScan()">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
                 <span>Включить сканер</span>
               </button>
-              <div id="staff-qr-box" style="width:100%; margin-top:10px; border-radius:10px; overflow:hidden; background:#0f172a; display:none;"></div>
+              <div id="staff-qr-box" style="width:100%; border-radius:10px; overflow:hidden; background:#0f172a; display:none;"></div>
+              <button type="button" class="action-btn" id="btn-staff-capture" style="width:100%; justify-content:center; margin-top:10px; display:none;" onclick="captureStaffQrFrame()">Сканировать</button>
             </div>
 
             <!-- Блок 2: Ручной запрос к серверу -->
@@ -1350,21 +1351,20 @@
     function startStaffQrScan() {
       const box = document.getElementById('staff-qr-box');
       const btn = document.getElementById('btn-staff-scan');
+      const capBtn = document.getElementById('btn-staff-capture');
       const out = document.getElementById('staff-check-result');
       btn.style.display = 'none';
       box.style.display = 'block';
-      out.innerHTML = '📡 Наведите камеру на QR-код ID гостя...';
+      out.innerHTML = '';
 
       const run = () => {
         staffQrInstance = new Html5Qrcode('staff-qr-box');
-        staffQrInstance.start({ facingMode: 'environment' }, { fps: 10, qrbox: 200 }, (decoded) => {
-          stopStaffQrScan();
-          document.getElementById('staff-id-input').value = decoded.trim();
-          checkGuestStaff();
-        }).catch(() => {
-          out.innerHTML = '<span style="color:#dc2626;">Не удалось запустить камеру.</span>';
-          btn.style.display = 'flex';
-        });
+        staffQrInstance.start({ facingMode: 'environment' }, { fps: 10 }, () => {})
+          .then(() => { capBtn.style.display = 'flex'; })
+          .catch(() => {
+            out.innerHTML = '<span style="color:#dc2626;">Не удалось запустить камеру.</span>';
+            stopStaffQrScan();
+          });
       };
 
       if (window.Html5Qrcode) { run(); }
@@ -1376,12 +1376,58 @@
       }
     }
 
+    async function captureStaffQrFrame() {
+      const video = document.querySelector('#staff-qr-box video');
+      const out = document.getElementById('staff-check-result');
+      if (!video || !video.videoWidth) return;
+
+      const tmpCanvas = document.createElement('canvas');
+      tmpCanvas.width = video.videoWidth;
+      tmpCanvas.height = video.videoHeight;
+      tmpCanvas.getContext('2d').drawImage(video, 0, 0);
+
+      let decodedText = '';
+      if ('BarcodeDetector' in window) {
+        try {
+          const detector = new BarcodeDetector({ formats: ['qr_code'] });
+          const codes = await detector.detect(tmpCanvas);
+          if (codes.length > 0) decodedText = codes[0].rawValue;
+        } catch (e) {}
+      }
+      if (!decodedText && staffQrInstance) {
+        try {
+          const blob = await new Promise(r => tmpCanvas.toBlob(r, 'image/jpeg', 0.92));
+          const file = new File([blob], 'qr-frame.jpg', { type: 'image/jpeg' });
+          decodedText = await staffQrInstance.scanFile(file, false);
+        } catch (e) {}
+      }
+
+      if (decodedText) {
+        stopStaffQrScan();
+        document.getElementById('staff-id-input').value = decodedText.trim();
+        checkGuestStaff();
+      } else {
+        out.innerHTML = '<span style="color:#dc2626;">QR-код не распознан. Поправьте камеру и нажмите «Сканировать» ещё раз.</span>';
+      }
+    }
+
     function stopStaffQrScan() {
       if (staffQrInstance) { try { staffQrInstance.stop(); } catch (e) {} staffQrInstance = null; }
       const box = document.getElementById('staff-qr-box');
       const btn = document.getElementById('btn-staff-scan');
+      const capBtn = document.getElementById('btn-staff-capture');
       if (box) box.style.display = 'none';
+      if (capBtn) capBtn.style.display = 'none';
       if (btn) btn.style.display = 'flex';
+    }
+
+    function lockStaffAccess() {
+      stopStaffQrScan();
+      verifiedStaffPin = '';
+      const panel = document.getElementById('staff-panel');
+      if (panel) panel.classList.remove('open');
+      const res = document.getElementById('staff-check-result');
+      if (res) res.innerHTML = '';
     }
 
     async function checkGuestStaff() {
@@ -1761,15 +1807,15 @@ setTimeout(() => { const t = document.getElementById(anchorId); if (t) t.scrollI
     function closeModal(id) {
       if (id === 'modal-scanner') stopQrScanner();
       if (id === 'modal-victory') stopVictoryAudio();
+      if (id === 'modal-id') lockStaffAccess();
       document.getElementById(id).classList.remove('open');
-      stopStaffQrScan();
     }
     function closeOnBg(e, id) { if (e.target.id === id) closeModal(id); }
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         stopQrScanner();
-        stopStaffQrScan();
         stopVictoryAudio();
+        lockStaffAccess();
         document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open'));
         document.getElementById('burger-btn').classList.remove('open');
         document.getElementById('main-nav').classList.remove('open');
