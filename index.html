@@ -960,8 +960,8 @@
       <button class="modal-close" onclick="closeModal('modal-staff-pin')">&times;</button>
       <div class="modal-header-pad">
         <h2>Вход для персонала</h2>
-        <p style="margin-top:8px; font-size:14px; color:#475569;">Введите ПИН-код заведения для доступа к проверке гостей и настройкам.</p>
-        <input type="password" inputmode="numeric" class="demo-input" id="staff-pin-modal-input" placeholder="ПИН-код" style="margin-top:12px;" onkeydown="if(event.key==='Enter') submitStaffPin()">
+        <p style="margin-top:8px; font-size:14px; color:#475569;">Введите пароль заведения или Мастер-пароль для доступа к проверке гостей.</p>
+        <input type="password" class="demo-input" id="staff-pin-modal-input" placeholder="Пароль" style="margin-top:12px;" onkeydown="if(event.key==='Enter') submitStaffPin()">
         <button type="button" class="action-btn" style="width:100%; justify-content:center; margin-top:8px;" onclick="submitStaffPin()">Войти</button>
         <div id="staff-pin-error" style="margin-top:10px; font-size:13.5px; font-weight:600;"></div>
       </div>
