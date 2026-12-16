@@ -799,6 +799,9 @@
 <div class="partner-offer-box" data-spots="17" data-guest-spots="18" data-offer="Фирменный напиток в подарок к заказу по предъявлению вашего ID."></div>
       </article>
 
+      <div id="all-gifts-footer" style="display:none; padding:20px 25px 4px; border-top:1px solid #e2e8f0; text-align:center;">
+        <button type="button" class="action-btn" style="width:100%; justify-content:center;" onclick="showAllMyGifts()">Все мои подарки</button>
+      </div>
     </div>
   </div>
 
@@ -1288,9 +1291,6 @@
           box.innerHTML = `
             <div class="partner-offer-title">${GIFT_SVG}<span>Бонусы за открытие локации №${spotNum}</span></div>
             ${buildOfferListHtml(box.dataset.offer, [Number(spotNum)], 1, claimed)}
-            <div class="partner-offer-btn-wrap">
-              <button type="button" class="action-btn" onclick="showAllMyGifts()">Все мои подарки</button>
-            </div>
           `;
           box.classList.add('open');
           curators.push(card);
@@ -1299,9 +1299,6 @@
           box.innerHTML = `
             <div class="partner-offer-title">${GIFT_SVG}<span>Бонусы за открытие локации №${spotNum}</span></div>
             ${buildOfferListHtml(box.dataset.offer, [], 1, claimed)}
-            <div class="partner-offer-btn-wrap">
-              <button type="button" class="action-btn" onclick="showAllMyGifts()">Все мои подарки</button>
-            </div>
           `;
           box.classList.add('open');
           guests.push(card);
@@ -1313,7 +1310,9 @@
 
       const ordered = [...curators, ...guests];
       if (ordered.length === 0) return;
-      ordered.forEach(card => container.appendChild(card));
+      const footerBtnBox = document.getElementById('all-gifts-footer');
+      ordered.forEach(card => container.insertBefore(card, footerBtnBox));
+      if (footerBtnBox) footerBtnBox.style.display = 'block';
 
       document.getElementById('modal-places').classList.remove('open');
       window._isGiftFilter = true;
@@ -1325,11 +1324,13 @@
     function showAllMyGifts() {
       const openedSet = new Set(openedSectors.map(String));
       const container = document.querySelector('#modal-partners .modal-window');
+      const footerBtnBox = document.getElementById('all-gifts-footer');
+      if (footerBtnBox) footerBtnBox.style.display = 'none';
       const partnerCards = [...container.querySelectorAll('.place-item')];
       partnerCards.sort((a, b) => Number(getPartnerIdFromCard(a)) - Number(getPartnerIdFromCard(b)));
 
       partnerCards.forEach(card => {
-        container.appendChild(card);
+        container.insertBefore(card, footerBtnBox);
         const box = card.querySelector('.partner-offer-box');
         const curatorSpots = box ? parseSpotsAttr(box.dataset.spots).filter(s => openedSet.has(s)).map(Number).sort((a, b) => a - b) : [];
         const guestSpots = box ? parseSpotsAttr(box.dataset.guestSpots).filter(s => openedSet.has(s)).map(Number).sort((a, b) => a - b) : [];
@@ -1655,7 +1656,12 @@
 function toggleMenu() { document.getElementById('burger-btn').classList.toggle('open'); document.getElementById('main-nav').classList.toggle('open'); }
 function openModal(id) {
   if (id === 'modal-partners' && !window._isGiftFilter) {
-    document.querySelectorAll('#modal-partners .place-item').forEach(c => c.style.display = '');
+    const fBox = document.getElementById('all-gifts-footer');
+    if (fBox) fBox.style.display = 'none';
+    const cont = document.querySelector('#modal-partners .modal-window');
+    [...cont.querySelectorAll('.place-item')]
+      .sort((a, b) => Number(getPartnerIdFromCard(a)) - Number(getPartnerIdFromCard(b)))
+      .forEach(c => { c.style.display = ''; cont.insertBefore(c, fBox); });
     document.querySelectorAll('#modal-partners .partner-offer-box').forEach(b => b.classList.remove('open'));
   }
   document.getElementById('burger-btn').classList.remove('open');
