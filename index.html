@@ -786,7 +786,7 @@
           <a href="#" target="_blank" rel="noopener" class="sq-btn" title="Соцсети"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></a>
           <a href="tel:+73812000000" class="sq-btn" title="Позвонить"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></a>
         </div>
-<div class="partner-offer-box" data-spots="13, 14, 15, 18" data-offer="Фирменный напиток в подарок к заказу по предъявлению вашего ID."></div>
+<div class="partner-offer-box" data-spots="13" data-guest-spots="14, 15, 18" data-offer="Фирменный напиток в подарок к заказу по предъявлению вашего ID."></div>
       </article>
 
     </div>
@@ -1209,12 +1209,17 @@
     }
     const GIFT_SVG = `<span class="sq-btn sq-btn-gift" style="cursor:default; pointer-events:none;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg></span>`;
 
+    function parseSpotsAttr(attrVal) {
+      return String(attrVal || '').split(',').map(s => s.trim()).filter(Boolean);
+    }
+
     function findOfferBoxBySpot(spotNum) {
       const target = String(spotNum);
-      const boxes = document.querySelectorAll('.partner-offer-box[data-spots]');
+      const boxes = document.querySelectorAll('.partner-offer-box');
       for (const box of boxes) {
-        const spots = box.dataset.spots.split(',').map(s => s.trim());
-        if (spots.includes(target)) return box;
+        if (parseSpotsAttr(box.dataset.spots).includes(target) || parseSpotsAttr(box.dataset.guestSpots).includes(target)) {
+          return box;
+        }
       }
       return null;
     }
@@ -1224,30 +1229,29 @@
       return m ? m[1] : '0';
     }
 
-    function buildOfferListHtml(rawOffer, spotNums, claimedCodes = []) {
+    function buildOfferListHtml(rawOffer, curatorSpots, totalActivityCount, claimedCodes = []) {
       const tiers = (rawOffer || 'Разовая скидка по предъявлению вашего ID.')
         .split('|')
         .map(s => s.trim())
         .filter(Boolean);
-      const unlockedTiers = tiers.slice(0, Math.max(1, spotNums.length));
+      const unlockedTiers = tiers.slice(0, Math.max(1, totalActivityCount));
       const claimedSet = new Set(claimedCodes.map(String));
 
-      const cardLines = spotNums.map(s => {
+      const cardLines = curatorSpots.map(s => {
         const tEl = document.querySelector(`#place-${s} .place-title span:last-child`);
         const spotName = tEl ? tEl.textContent : `Локация №${s}`;
-        const label = spotNums.length > 1 ? `Коллекционная карточка (№${s} — ${spotName})` : 'Коллекционная карточка';
+        const label = curatorSpots.length > 1 ? `Коллекционная карточка (№${s} — ${spotName})` : 'Коллекционная карточка';
         return { code: `card-${s}`, text: label };
       });
       const tierLines = unlockedTiers.map((txt, idx) => ({ code: `tier-${idx + 1}`, text: txt }));
       const allLines = [...cardLines, ...tierLines];
 
-      const rows = allLines.map((item, idx) => {
-        const itemNum = idx + 1;
+      const rows = allLines.map(item => {
         const isClaimed = claimedSet.has(item.code);
         const marker = isClaimed
-          ? `<span style="display:inline-block;width:22px;flex-shrink:0;color:#15803d;font-weight:800;">✓</span>`
-          : `<span style="display:inline-block;width:22px;flex-shrink:0;font-weight:600;color:#18353d;">${itemNum}.</span>`;
-        return `<div style="display:flex;align-items:flex-start;margin-bottom:4px;color:${isClaimed ? '#15803d' : '#334155'};">${marker}<span>${item.text}</span></div>`;
+          ? `<span style="display:inline-block;width:20px;flex-shrink:0;color:#15803d;font-weight:800;">✓</span>`
+          : `<span style="display:inline-block;width:20px;flex-shrink:0;font-weight:800;color:#18353d;">•</span>`;
+        return `<div style="display:flex;align-items:flex-start;margin-bottom:5px;color:${isClaimed ? '#15803d' : '#334155'};">${marker}<span>${item.text}</span></div>`;
       }).join('');
 
       return `<div style="margin:0 0 16px 0;">${rows}</div>`;
@@ -1258,57 +1262,78 @@
       if (pid && !isDemoMode) await syncProgressWithServer(pid);
 
       const target = String(spotNum);
-      const partnerCards = document.querySelectorAll('#modal-partners .place-item');
-      let firstMatched = null;
+      const container = document.querySelector('#modal-partners .modal-window');
+      const partnerCards = [...container.querySelectorAll('.place-item')];
+      const curators = [], guests = [];
 
       partnerCards.forEach(card => {
-        const box = card.querySelector('.partner-offer-box[data-spots]');
-        const spots = box ? box.dataset.spots.split(',').map(s => s.trim()) : [];
-        if (box && spots.includes(target)) {
+        const box = card.querySelector('.partner-offer-box');
+        const isCurator = box && parseSpotsAttr(box.dataset.spots).includes(target);
+        const isGuest = !isCurator && box && parseSpotsAttr(box.dataset.guestSpots).includes(target);
+        const pId = getPartnerIdFromCard(card);
+        const claimed = claimedGiftsMap[pId] || [];
+
+        if (isCurator) {
           card.style.display = '';
-          const pId = getPartnerIdFromCard(card);
-          const claimed = claimedGiftsMap[pId] || [];
           box.innerHTML = `
             <div class="partner-offer-title">${GIFT_SVG}<span>Бонусы за открытие локации №${spotNum}</span></div>
-            ${buildOfferListHtml(box.dataset.offer, [Number(spotNum)], claimed)}
+            ${buildOfferListHtml(box.dataset.offer, [Number(spotNum)], 1, claimed)}
             <div class="partner-offer-btn-wrap">
               <button type="button" class="action-btn" onclick="showAllMyGifts()">Все мои подарки</button>
             </div>
           `;
           box.classList.add('open');
-          if (!firstMatched) firstMatched = card;
+          curators.push(card);
+        } else if (isGuest) {
+          card.style.display = '';
+          box.innerHTML = `
+            <div class="partner-offer-title">${GIFT_SVG}<span>Бонусы за открытие локации №${spotNum}</span></div>
+            ${buildOfferListHtml(box.dataset.offer, [], 1, claimed)}
+            <div class="partner-offer-btn-wrap">
+              <button type="button" class="action-btn" onclick="showAllMyGifts()">Все мои подарки</button>
+            </div>
+          `;
+          box.classList.add('open');
+          guests.push(card);
         } else {
           card.style.display = 'none';
           if (box) box.classList.remove('open');
         }
       });
 
-      if (!firstMatched) return;
+      const ordered = [...curators, ...guests];
+      if (ordered.length === 0) return;
+      ordered.forEach(card => container.appendChild(card));
+
       document.getElementById('modal-places').classList.remove('open');
       window._isGiftFilter = true;
       openModal('modal-partners');
       window._isGiftFilter = false;
-      setTimeout(() => firstMatched.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+      setTimeout(() => ordered[0].scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
     }
 
     function showAllMyGifts() {
       const openedSet = new Set(openedSectors.map(String));
-      const partnerCards = document.querySelectorAll('#modal-partners .place-item');
+      const container = document.querySelector('#modal-partners .modal-window');
+      const partnerCards = [...container.querySelectorAll('.place-item')];
+      partnerCards.sort((a, b) => Number(getPartnerIdFromCard(a)) - Number(getPartnerIdFromCard(b)));
 
       partnerCards.forEach(card => {
-        const box = card.querySelector('.partner-offer-box[data-spots]');
-        const spots = box ? box.dataset.spots.split(',').map(s => s.trim()) : [];
-        const earnedSpots = spots.filter(s => openedSet.has(s)).map(Number).sort((a, b) => a - b);
+        container.appendChild(card);
+        const box = card.querySelector('.partner-offer-box');
+        const curatorSpots = box ? parseSpotsAttr(box.dataset.spots).filter(s => openedSet.has(s)).map(Number).sort((a, b) => a - b) : [];
+        const guestSpots = box ? parseSpotsAttr(box.dataset.guestSpots).filter(s => openedSet.has(s)).map(Number).sort((a, b) => a - b) : [];
+        const allSpots = [...new Set([...curatorSpots, ...guestSpots])].sort((a, b) => a - b);
 
-        if (box && earnedSpots.length > 0) {
+        if (box && allSpots.length > 0) {
           card.style.display = '';
           const pId = getPartnerIdFromCard(card);
           const claimed = claimedGiftsMap[pId] || [];
-          const spotsLabel = earnedSpots.map(s => `№${s}`).join(', ');
-          const titlePrefix = earnedSpots.length > 1 ? 'Бонусы за открытие локаций' : 'Бонусы за открытие локации';
+          const spotsLabel = allSpots.map(s => `№${s}`).join(', ');
+          const titlePrefix = allSpots.length > 1 ? 'Бонусы за открытие локаций' : 'Бонусы за открытие локации';
           box.innerHTML = `
             <div class="partner-offer-title">${GIFT_SVG}<span>${titlePrefix} ${spotsLabel}</span></div>
-            ${buildOfferListHtml(box.dataset.offer, earnedSpots, claimed)}
+            ${buildOfferListHtml(box.dataset.offer, curatorSpots, allSpots.length, claimed)}
           `;
           box.classList.add('open');
         } else {
@@ -1475,13 +1500,13 @@
 
     let lastCheckedGuest = null;
 
-    function getPartnerEarnedItems(partnerId, earnedSpots) {
-      const pBox = document.querySelector(`#partner-${partnerId} .partner-offer-box[data-spots]`);
+    function getPartnerEarnedItems(partnerId, curatorSpots, totalCount) {
+      const pBox = document.querySelector(`#partner-${partnerId} .partner-offer-box`);
       const rawOffer = pBox ? (pBox.dataset.offer || 'Разовая скидка по предъявлению вашего ID.') : '';
       const tiers = rawOffer.split('|').map(s => s.trim()).filter(Boolean);
-      const unlockedTiers = tiers.slice(0, Math.max(1, earnedSpots.length));
+      const unlockedTiers = tiers.slice(0, Math.max(1, totalCount));
 
-      const cardItems = earnedSpots.map(s => {
+      const cardItems = curatorSpots.map(s => {
         const tEl = document.querySelector(`#place-${s} .place-title span:last-child`);
         const spotName = tEl ? tEl.textContent : `Локация №${s}`;
         return { code: `card-${s}`, text: `Коллекционная карточка (№${s} — ${spotName})` };
@@ -1493,8 +1518,8 @@
     function renderStaffGiftChecklist() {
       const box = document.getElementById('staff-gift-checklist');
       if (!box || !lastCheckedGuest) return;
-      const { partnerId, earnedSpots, claimed } = lastCheckedGuest;
-      const allItems = getPartnerEarnedItems(partnerId, earnedSpots);
+      const { partnerId, curatorSpots, totalCount, claimed } = lastCheckedGuest;
+      const allItems = getPartnerEarnedItems(partnerId, curatorSpots, totalCount);
       const claimedSet = new Set(claimed.map(String));
       const hasNew = allItems.some(it => !claimedSet.has(it.code));
 
@@ -1568,18 +1593,22 @@
           const openedNums = Array.isArray(data.opened) ? data.opened.map(Number).filter(Boolean) : [];
           const pId = (data.partnerId !== undefined) ? Number(data.partnerId) : verifiedPartnerId;
           const claimed = Array.isArray(data.claimed) ? data.claimed.map(String) : [];
-          let partnerSpots = [];
+          let curatorSpotsAll = [], guestSpotsAll = [];
           if (pId > 0) {
-            const pBox = document.querySelector(`#partner-${pId} .partner-offer-box[data-spots]`);
-            if (pBox) partnerSpots = pBox.dataset.spots.split(',').map(s => Number(s.trim())).filter(Boolean);
+            const pBox = document.querySelector(`#partner-${pId} .partner-offer-box`);
+            if (pBox) {
+              curatorSpotsAll = parseSpotsAttr(pBox.dataset.spots).map(Number);
+              guestSpotsAll = parseSpotsAttr(pBox.dataset.guestSpots).map(Number);
+            }
           }
-
-          const priority = openedNums.filter(n => partnerSpots.includes(n)).sort((a, b) => a - b);
-          const others = openedNums.filter(n => !partnerSpots.includes(n)).sort((a, b) => a - b);
+          const allPartnerSpots = [...new Set([...curatorSpotsAll, ...guestSpotsAll])];
+          const priority = openedNums.filter(n => allPartnerSpots.includes(n)).sort((a, b) => a - b);
+          const others = openedNums.filter(n => !allPartnerSpots.includes(n)).sort((a, b) => a - b);
           const sorted = [...priority, ...others];
+          const openedCurator = openedNums.filter(n => curatorSpotsAll.includes(n)).sort((a, b) => a - b);
 
           lastCheckedGuest = (pId > 0 && priority.length > 0)
-            ? { playerId: data.playerId, partnerId: pId, earnedSpots: priority, claimed }
+            ? { playerId: data.playerId, partnerId: pId, curatorSpots: openedCurator, totalCount: priority.length, claimed }
             : null;
 
           let listHtml = '';
@@ -1587,7 +1616,7 @@
             const items = sorted.map(n => {
               const tEl = document.querySelector(`#place-${n} .place-title span:last-child`);
               const name = tEl ? tEl.textContent : `Локация №${n}`;
-              const isOwn = partnerSpots.includes(n);
+              const isOwn = allPartnerSpots.includes(n);
               return `<div style="margin-bottom:4px;${isOwn ? 'font-weight:700;color:#18353d;' : 'color:#334155;'}">${n}. ${name}</div>`;
             }).join('');
             listHtml = `<div style="margin-top:10px;line-height:1.45;">${items}</div>`;
