@@ -1279,18 +1279,23 @@
       const partnerCards = [...container.querySelectorAll('.place-item')];
       const curators = [], guests = [];
 
+      const openedSet = new Set(openedSectors.map(String));
+
       partnerCards.forEach(card => {
         const box = card.querySelector('.partner-offer-box');
-        const isCurator = box && parseSpotsAttr(box.dataset.spots).includes(target);
-        const isGuest = !isCurator && box && parseSpotsAttr(box.dataset.guestSpots).includes(target);
+        const cSpots = box ? parseSpotsAttr(box.dataset.spots) : [];
+        const gSpots = box ? parseSpotsAttr(box.dataset.guestSpots) : [];
+        const isCurator = cSpots.includes(target);
+        const isGuest = !isCurator && gSpots.includes(target);
         const pId = getPartnerIdFromCard(card);
         const claimed = claimedGiftsMap[pId] || [];
+        const partnerOpenedCount = [...new Set([...cSpots, ...gSpots])].filter(s => openedSet.has(s)).length || 1;
 
         if (isCurator) {
           card.style.display = '';
           box.innerHTML = `
             <div class="partner-offer-title">${GIFT_SVG}<span>Бонусы за открытие локации №${spotNum}</span></div>
-            ${buildOfferListHtml(box.dataset.offer, [Number(spotNum)], 1, claimed)}
+            ${buildOfferListHtml(box.dataset.offer, [Number(spotNum)], partnerOpenedCount, claimed)}
           `;
           box.classList.add('open');
           curators.push(card);
@@ -1298,11 +1303,12 @@
           card.style.display = '';
           box.innerHTML = `
             <div class="partner-offer-title">${GIFT_SVG}<span>Бонусы за открытие локации №${spotNum}</span></div>
-            ${buildOfferListHtml(box.dataset.offer, [], 1, claimed)}
+            ${buildOfferListHtml(box.dataset.offer, [], partnerOpenedCount, claimed)}
           `;
           box.classList.add('open');
           guests.push(card);
         } else {
+
           card.style.display = 'none';
           if (box) box.classList.remove('open');
         }
